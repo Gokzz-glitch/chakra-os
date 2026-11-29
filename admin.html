@@ -43,10 +43,14 @@
     <section id="tab-galaxy" class="hide">
 
 <div class="eg-head"><h2>Patient results map</h2><b id="eg-count">Loading results…</b><small id="eg-time" role="status"></small></div>
+<details id="flagBurden"><summary>Observed flags on the saved evaluation cohort</summary>
+<p id="flagBurdenStatus" role="status">Expand to load the cohort counts.</p>
+<table><thead><tr><th>Model</th><th>Source video label</th><th>Flagged clips / clips</th><th>Flagged frames / frames</th></tr></thead><tbody id="flagBurdenRows"></tbody></table></details>
 <div class="eg-tools">
 <label>Layout <select id="eg-layout"><option value="cluster">By cluster</option><option value="galaxy">Galaxy</option></select></label>
 <label>Cohort <select id="eg-filter"><option value="">All patients</option><option value="dataset-labeled polyp">Labeled polyp</option><option value="dataset-labeled no polyp">Labeled no polyp</option><option value="other lower-GI annotation">Other lower-GI</option></select></label>
-<label>Patient <select id="eg-patient"></select></label><label><input id="eg-flags" type="checkbox"> Model flagged</label>
+<p>Flags indicate model output. Folder and video labels describe clips. Independent review is required to score lesions or masks.</p>
+<label>Patient <select id="eg-patient"></select></label><label><input id="eg-flags" type="checkbox"> Model flagged at least one frame</label>
 </div><p>Large nodes are fictional patients. Each satellite is one model run. Green means a saved result is available.</p>
 <div class="eg-board"><div class="eg-scroll"><svg id="eg-graph" viewBox="0 0 990 460" role="group" aria-label="Interactive patient and model run graph"></svg></div><div id="eg-detail"></div></div>
 </section>
@@ -74,11 +78,11 @@
         <div class="card">
           <h3>2. Model, Threshold & Worker</h3>
           <label>Active Detector Model</label>
-          <select id="modelSel"><option value="yolovit_yolo">YOLOViT-YOLO (weights.pt · Verified L4)</option><option value="pvt_pranet_v1">PVT-PraNet-V1 (GCS Staged)</option><option value="chakranet">AdaBN-ChakraNet (GCS Staged)</option></select>
+          <select id="modelSel" disabled><option value="">Checking worker identity…</option></select>
           <label for="confRange">Confidence Threshold: <b id="confVal">0.45</b></label>
           <div class="conf-wheel"><input id="confRange" type="range" min="0.15" max="0.90" step="0.05" value="0.45" data-action="conf-val-text-content-number"><img src="/logo.png" alt="" aria-hidden="true" draggable="false"></div>
           <label>Compute Backend</label>
-          <select id="workerSel"><option value="cloud_run_l4">Cloud Run NVIDIA L4 GPU (Default)</option><option value="cpu_preview">Cloud Run CPU Preview Fallback</option></select>
+          <select id="workerSel"><option value="cloud_run_l4">Cloud Run NVIDIA L4 GPU (Default)</option></select>
           <label>Endoscopist ID</label>
           <input id="docId" value="DR-GOKUL-R">
           <button class="layout-25 btn ok" data-action="apply-config">Apply Live Configuration</button>
@@ -103,7 +107,7 @@
     </section>
 
     <section id="tab-models" class="hide">
-      <h2>Verified Model Registry</h2>
+      <h2>Model Registry</h2>
       <p class="sub">Isolated container catalog separating clinical demo weights from commercial Apache 2.0 RF-DETR roadmap.</p>
       <div id="modelGrid" class="grid2"></div>
     </section>
@@ -183,7 +187,7 @@
           <input id="runSearchInput" placeholder="Search runs by ID, input clip, model, worker, or status..." data-action="filter-runs-table" class="layout-59">
           <select id="runStatusFilter" data-action="action-26" class="layout-60">
             <option value="all">All Review Statuses</option>
-            <option value="accepted">Accepted (FL-Eligible)</option>
+            <option value="accepted">Accepted</option>
             <option value="dismissed">Dismissed</option>
             <option value="pending">Pending Review</option>
           </select>
@@ -219,7 +223,7 @@
       <div class="layout-65">
         <div>
           <h2>7. Clinician Review & Federated Learning Curation</h2>
-          <p class="layout-66 sub">Adjudicate automated AI polyp detections. Clinician-accepted runs are marked FL-eligible and exported into zero-PHI training manifests for distributed hospital model rounds.</p>
+          <p class="layout-66 sub">Review each model result. Training export requires separate permission for the de-identified derivative. The manifest contains the derivative digest and the clinical decision.</p>
         </div>
         <button class="layout-67 btn ok" data-action="export-fl-manifest">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -284,12 +288,18 @@
 
           <div class="layout-85">
             <h4 class="layout-86">Clinician Adjudication (HITL)</h4>
-            <label>Adjudication Notes & Rationale (Zero-PHI Enforced):</label>
+            <label>Review rationale (exclude patient identifiers)</label>
             <textarea id="reviewReason" rows="3" placeholder="Enter clinical rationale (e.g. 'True positive Paris 0-Is mucosal elevation verified in cecum; high quality candidate for FL round')..." class="layout-87"></textarea>
             
             <div class="layout-88">
-              <button class="layout-89 btn ok" data-action="submit-run-review-accepted">Accept Run (FL-Eligible)</button>
+              <button class="layout-89 btn ok" data-action="submit-run-review-accepted">Accept Run</button>
               <button class="layout-90 btn" data-action="submit-run-review-dismissed">Dismiss Run</button>
+            </div>
+            <label for="trainingRelease">Training clearance ID issued by the data steward</label>
+            <input id="trainingRelease" type="text" maxlength="36" autocomplete="off">
+            <div class="layout-88">
+              <button type="button" id="approveTraining" class="btn ghost">Attach clearance</button>
+              <button type="button" id="withdrawTraining" class="btn ghost">Withdraw clearance</button>
             </div>
             <div id="reviewFeedback" class="layout-91"></div>
           </div>

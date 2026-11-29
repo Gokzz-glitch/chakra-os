@@ -42,26 +42,18 @@ async function checkConsentStatus(code){
 }
 
 function updateConsentUi(c){
-  if(c && c.verified){
-    consentBadge.textContent = 'DPDP Verified · ' + (c.consent_id || 'DPDP-OK');
-    consentBadge.style.background = '#d1fae5';
-    consentBadge.style.color = '#065f46';
-    chkAware.checked = true;
-    chkDataSharing.checked = true;
-    chkAware.disabled = true;
-    chkDataSharing.disabled = true;
-    btnVerifyConsent.disabled = true;
-    btnVerifyConsent.textContent = 'Consent Verified & Active';
-    consentMsg.textContent=`Verified under DPDP Act 2023 (${c.consent_id}). Zero-PHI streaming unlocked.`;
-  }
+  const active = c?.verified === true;
+  chkAware.checked = c?.aware_of_procedure === true;
+  chkDataSharing.checked = c?.consent_data_sharing === true;
+  consentBadge.textContent = active ? 'Consent recorded' : 'Consent required';
+  btnVerifyConsent.textContent = 'Save consent choices';
+  consentMsg.textContent = active ? 'Uncheck a box and save to withdraw consent.' : 'Capture requires both choices.';
+
 }
 
 async function submitPatientConsent(){
   const code = codeIn.value.trim();
   if(!code) return alert('Enter or pair a 6-digit room code first');
-  if(!chkAware.checked || !chkDataSharing.checked){
-    return alert('Please verify both Procedure Awareness and Data Sharing consent to proceed.');
-  }
   consentMsg.textContent = 'Recording patient verification...';
   try {
     const res = await fetch(`/api/v2/rooms/${code}/patient-consent`, {
@@ -70,14 +62,13 @@ async function submitPatientConsent(){
       body: JSON.stringify({
         aware_of_procedure: chkAware.checked,
         consent_data_sharing: chkDataSharing.checked,
-        patient_signature: 'PATIENT_VERIFIED',
         language: 'en'
       })
     });
     const d = await res.json();
     if(res.ok){
       updateConsentUi(d.patient_consent);
-      chakraFeedback.emit("success", "Patient consent verified");
+      chakraFeedback.emit("success", "Consent choices saved");
     } else {
       consentMsg.textContent=`Error: ${d.detail}`;
     }

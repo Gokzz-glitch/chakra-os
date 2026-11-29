@@ -118,6 +118,9 @@ async function warmup(){
 }
 async function loadCatalog(){
   const d=await (await fetch('/api/v2/catalog')).json();
+  const live = d.models.filter(m => m.selectable);
+  modelSel.replaceChildren(...(live.length ? live.map(m => new Option(m.name, m.id)) : [new Option('No verified worker', '')]));
+  modelSel.disabled = !live.length;
   modelGrid.replaceChildren(...d.models.map(m => {
     const card = uiNode('div', null, 'card');
     card.append(uiNode('strong', m.name), uiNode('p', m.status), uiNode('p', m.type + ' · ' + m.id));
@@ -178,7 +181,7 @@ function connectWs(){
   };
 }
 async function applyConfig(){
-  if(!roomCode) return;
+  if(!roomCode || modelSel.disabled) return;
   await chakraFeedback.request('Apply configuration',`/api/v2/rooms/${roomCode}/config`,{
     method:'PATCH',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({model:modelSel.value,conf:parseFloat(confRange.value),worker:workerSel.value,endoscopist_id:docId.value})
@@ -351,15 +354,17 @@ function displayRunInReview(runId){
   if(document.getElementById('sumWorker')) sumWorker.textContent=run.execution_worker||'Cloud Run NVIDIA L4';
 
   if(document.getElementById('sumFlStatus')){
-    if(run.fl_eligible||run.review_status==='accepted'){
+    if(run.fl_eligible){
       sumFlStatus.textContent='FL-ELIGIBLE';
     }else if(run.review_status==='dismissed'){
-      sumFlStatus.textContent='DISMISSED';
+      sumFlStatus.textContent='No training clearance';
     }else{
-      sumFlStatus.textContent='AWAITING REVIEW';
+      sumFlStatus.textContent='No training clearance';
     }
   }
 
+  trainingRelease.value='';
+  withdrawTraining.disabled=!run.fl_eligible;
   if(document.getElementById('reviewReason')) reviewReason.value=run.clinician_notes||'';
   if(document.getElementById('reviewFeedback')) reviewFeedback.textContent='';
 
@@ -449,7 +454,7 @@ async function submitRunReview(decision){
     });
     const d=await res.json();
     if(res.ok){
-      reviewFeedback.textContent=`Run ${selectedRunId} successfully recorded as ${decision.toUpperCase()} (FL-eligible: true).`;
+      reviewFeedback.textContent=`Run ${selectedRunId} successfully recorded as ${decision.toUpperCase()} · training clearance required.`;
       await loadReviewTab();
       await loadRuns();
     }else{
@@ -496,3 +501,45 @@ async function initializeAdmin() {
   await Promise.all([warmup(), loadCatalog(), ...(operator ? [loadClips(), mintRoom()] : [])]);
 }
 initializeAdmin().catch(() => { gpuTxt.textContent = 'Session or service unavailable'; });
+
+async function changeTrainingClearance(approve) {
+  if (!selectedRunId) return;
+  const panel=document.getElementById('reviewFeedback');
+  const url='/api/v2/runs/'+encodeURIComponent(selectedRunId)+'/training-approval';
+  const options=approve ? {method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({release_id:trainingRelease.value.trim()})} : {method:'DELETE'};
+  try {
+    const response=await fetch(url,options);
+    if (!response.ok) throw new Error(response.status===403 ? 'Clearance is invalid or expired' : 'Could not change training clearance');
+    await loadReviewTab();
+    panel.textContent=approve ? 'Training clearance attached.' : 'Training clearance withdrawn.';
+  } catch (error) { panel.textContent=error.message; }
+}
+document.getElementById('approveTraining').addEventListener('click',()=>changeTrainingClearance(true));
+document.getElementById('withdrawTraining').addEventListener('click',()=>changeTrainingClearance(false));
+
+document.getElementById('flagBurden').addEventListener('toggle', async function () {
+  if (!this.open || this.dataset.state === 'loaded' || this.dataset.state === 'loading') return;
+  this.dataset.state = 'loading';
+  try {
+    const response = await fetch('/v2/assets/evaluation-flag-burden.json');
+    if (!response.ok) throw Error();
+    const receipt = await response.json();
+    const rows = receipt.by_model_and_source_label.map(cell => {
+      const row = document.createElement('tr');
+      for (const value of [cell.model,cell.source_video_label,
+           cell.flagged_clips+' / '+cell.clips,cell.flagged_frames.toLocaleString()+' / '+cell.frames.toLocaleString()]) {
+        row.append(uiNode('td', value));
+      }
+      return row;
+    });
+    document.getElementById('flagBurdenRows').replaceChildren(...rows);
+    document.getElementById('flagBurdenStatus').textContent = receipt.original_frames.toLocaleString()+
+      ' original frames · '+receipt.frame_model_evaluations.toLocaleString()+' frame-model evaluations · threshold > '+receipt.threshold+
+      '. A flag means a detector box or at least one above-threshold mask pixel.';
+    this.dataset.state = 'loaded';
+  } catch {
+    document.getElementById('flagBurdenStatus').textContent='Unable to load saved counts. Collapse and reopen to retry.';
+    delete this.dataset.state;
+  }
+});

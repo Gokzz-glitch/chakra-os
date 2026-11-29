@@ -228,6 +228,7 @@ def test_bad_socket_frame_closes_even_in_standby(encoded):
 def test_measurements_clock_and_attestation(monkeypatch):
     code = room()
     state = main.ROOMS[code]
+    assert api.post(f"/api/v2/rooms/{code}/patient-consent", headers=auth("operator"), json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     assert set(state["bbps_scores"].values()) == {None} and state["max_mm"] is None
     assert clinician_post(code, "end-report").status_code == 409
     invalid = {"right": 4, "left": 2, "transverse": 1, "max_mm": 0}
@@ -252,6 +253,7 @@ def test_backend_timeout_surfaces_on_hud(monkeypatch, caplog):
     import asyncio
 
     code = room()
+    assert api.post(f"/api/v2/rooms/{code}/patient-consent", headers=auth("operator"), json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     main.ROOMS[code].update(doctor_started=True, in_flight=True)
     monkeypatch.setattr(main.HTTP_CLIENT, "post", AsyncMock(side_effect=TimeoutError()))
     broadcast = AsyncMock()
@@ -343,7 +345,7 @@ def test_wav_response_and_unavailable_audio(monkeypatch):
         lambda *args: {"audio_b64": base64.b64encode(wav).decode()},
     )
     response = api.post(
-        "/api/v2/tts", headers=auth("clinician"), json={"text": "synthetic"}
+        "/api/v2/tts", headers=auth("clinician"), json={"language": "en"}
     )
     assert response.content == wav and response.headers["content-type"] == "audio/wav"
     monkeypatch.setattr(
@@ -351,7 +353,7 @@ def test_wav_response_and_unavailable_audio(monkeypatch):
     )
     assert (
         api.post(
-            "/api/v2/tts", headers=auth("clinician"), json={"text": "test"}
+            "/api/v2/tts", headers=auth("clinician"), json={"language": "ta"}
         ).status_code
         == 503
     )
@@ -408,7 +410,7 @@ def test_container_and_sbom_match_manifest():
         if isinstance(node, ast.Call)
     }
     assert calls["verify_checkpoint"] < min(
-        calls["YOLO"], calls["seg_infer.load_weights"]
+        calls["load_onnx_detector"], calls["seg_infer.load_weights"]
     )
 
 
@@ -552,6 +554,7 @@ def test_recent_clock_is_frozen_on_repeated_report(monkeypatch):
     clinician_post(
         code, "measurements", json={"right": 2, "left": 2, "transverse": 2, "max_mm": 0}
     )
+    assert api.post(f"/api/v2/rooms/{code}/patient-consent", headers=auth("operator"), json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     clinician_post(code, "doctor-start")
     main.ROOMS[code]["started_ts"] -= 20
     elapsed = clinician_post(code, "end-report").json()["withdrawal_sec"]
@@ -661,7 +664,7 @@ def test_frame_upload_persists_sanitized_basename(monkeypatch):
     from unittest.mock import Mock
 
     response = Mock()
-    response.json.return_value = {"count": 0, "detections": [], "latency_ms": 1}
+    response.json.return_value = {"count": 0, "detections": [], "latency_ms": 1, "model_identity":{"model_id":"yolovit_yolo","checkpoint_sha256":"0"*64}}
     monkeypatch.setattr(main.HTTP_CLIENT, "post", AsyncMock(return_value=response))
     code = room()
     previous = set(main.RUN_LOGS)
@@ -685,3 +688,16 @@ def test_bigquery_analytics_uses_deployment_tenant_and_region():
     assert "WHERE hospital_id = @tenant" in sql
     assert (tenant.name, tenant.value) == ("tenant", security_settings.TENANT)
     assert client.create_dataset.call_args.args[0].location == security_settings.REGION
+
+
+
+def test_clinical_pipeline_hardening_and_cors_explicit():
+    assert clinical_pipeline.GEMINI_MODEL != "gemini-3.8-flash"
+    assert "3.8" not in clinical_pipeline.TTS_MODEL
+    assert clinical_pipeline.scrub_phi("PAN ABCDE1234F ABHA 12345678901234").count("[REDACTED]") >= 2
+    with pytest.raises(ValueError):
+        clinical_pipeline.upload_evidence_frame("../escape", "AAAA")
+    with pytest.raises(ValueError):
+        clinical_pipeline.upload_evidence_frame("PROC-1", base64.b64encode(b"not-an-image").decode())
+    cors = next(m for m in main.app.user_middleware if "CORSMiddleware" in str(m.cls))
+    assert "*" not in cors.kwargs["allow_headers"]

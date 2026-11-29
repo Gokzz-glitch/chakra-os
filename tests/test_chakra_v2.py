@@ -35,6 +35,7 @@ def mock_vision_l4_client(monkeypatch):
             status_code = 200
             def json(self):
                 return {
+                    "model_identity": {"model_id": kwargs["params"]["model_id"], "checkpoint_sha256": "0"*64},
                     "device": "NVIDIA L4 (Mocked L4 Test)",
                     "latency_ms": 21.5,
                     "count": 1,
@@ -92,6 +93,7 @@ def test_standby_gate_no_overlay_before_doctor_start():
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
 
+    assert client.post(f"/api/v2/rooms/{code}/patient-consent", json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     with client.websocket_connect(f"/ws/v2/{code}/doctor") as doc_ws:
         with client.websocket_connect(f"/ws/v2/{code}/phone") as phone_ws:
             # Drain initial phone_status message from doctor socket
@@ -198,6 +200,7 @@ def test_hitl_400_block_without_clinician_attestation():
     code = room["code"]
 
     # Starting and ending procedure to generate preliminary report
+    assert client.post(f"/api/v2/rooms/{code}/patient-consent", json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     client.post(f"/api/v2/rooms/{code}/doctor-start")
     assert client.post(f"/api/v2/rooms/{code}/measurements", json={"right":3,"transverse":3,"left":2,"max_mm":6}).status_code == 200
     end_res = client.post(f"/api/v2/rooms/{code}/end-report")
@@ -219,12 +222,13 @@ def test_bigquery_commit_and_analytics():
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
 
+    assert client.post(f"/api/v2/rooms/{code}/patient-consent", json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     client.post(f"/api/v2/rooms/{code}/doctor-start")
     assert client.post(f"/api/v2/rooms/{code}/measurements", json={"right":3,"transverse":3,"left":2,"max_mm":6}).status_code == 200
-    client.post(f"/api/v2/rooms/{code}/end-report")
+    end_res = client.post(f"/api/v2/rooms/{code}/end-report")
 
     # Sign-off with clinician HITL attestation True
-    sign_res = client.post(f"/api/v2/rooms/{code}/signoff", json={"hitl_attested": True})
+    sign_res = client.post(f"/api/v2/rooms/{code}/signoff", json={"hitl_attested": True, "draft_digest": end_res.json()["report"]["draft_digest"]})
     assert sign_res.status_code == 200
     res_data = sign_res.json()
     report = res_data["report"]
@@ -327,7 +331,7 @@ def test_runs_enumeration_and_preseeded_history():
     assert r_pra["frames_flagged"] == 932
     assert r_pra["fps"] == 37.97
     assert r_pra["review_status"] == "accepted"
-    assert r_pra["fl_eligible"] is True
+    assert r_pra["fl_eligible"] is False  # Historical clinical decisions have no training clearance.
     assert r_pra["media_url"] == "/api/v2/demo-videos/ldpolyp_clip01.mp4"
 
     # Specific run lookup
@@ -342,8 +346,8 @@ def test_runs_enumeration_and_preseeded_history():
     assert client.get("/api/v2/runs/nonexistent-run-id").status_code == 404
 
 
-def test_runs_auto_append_and_clinician_fl_review():
-    """Verify auto-appending of new runs on test-frame and clinician review marking FL-eligible."""
+def test_runs_auto_append_and_clinical_review_without_training_clearance():
+    """A clinical review persists independently of training authorization."""
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
 
@@ -373,33 +377,23 @@ def test_runs_auto_append_and_clinician_fl_review():
     assert rev_res.status_code == 200
     rev_data = rev_res.json()["run"]
     assert rev_data["review_status"] == "accepted"
-    assert rev_data["fl_eligible"] is True
+    assert rev_data["fl_eligible"] is False
+    assert client.get(f"/api/v2/runs/{new_run_id}").json()["review_status"] == "accepted"
+    assert client.get("/api/v2/runs/export-fl-manifest").content == b""
     # Zero-PHI check: phone and aadhaar must be scrubbed
     assert "9876543210" not in rev_data["clinician_notes"]
     assert "1234-5678-9012" not in rev_data["clinician_notes"]
 
 
-def test_export_fl_manifest():
-    """Verify clean JSONL export containing only clinician-verified runs and GCS evidence URIs."""
+def test_historical_and_reviewed_runs_require_explicit_training_clearance():
     res = client.get("/api/v2/runs/export-fl-manifest")
     assert res.status_code == 200
-    assert "application/x-jsonlines" in res.headers.get("content-type", "")
+    assert "application/x-jsonlines" in res.headers["content-type"]
+    assert res.content == b""
 
-    lines = [line for line in res.text.strip().split("\n") if line.strip()]
-    assert len(lines) >= 2  # At least 2abe559e and 0273f6f9
-
-    import json
-    for line in lines:
-        item = json.loads(line)
-        assert "run_id" in item
-        assert "decision" in item
-        assert item["decision"] in ("accepted", "dismissed")
-        assert item["fl_eligible"] is True
-        assert "gcs_media_uri" in item
-        assert item["gcs_media_uri"].startswith("gs://")
-        assert "evidence_uris" in item
-        assert "anonymized_metadata" in item
-        assert item["anonymized_metadata"]["zero_phi"] is True
+    run = client.get("/api/v2/runs/2abe559e").json()
+    assert run["review_status"] == "accepted"
+    assert run["fl_eligible"] is False
 
 
 def test_security_headers_present():
@@ -471,8 +465,8 @@ def test_patient_consent_verification_workflow():
         f"/api/v2/rooms/{code}/patient-consent",
         json={"aware_of_procedure": True, "consent_data_sharing": False}
     )
-    assert r_bad.status_code == 400
-    assert "Patient must verify" in r_bad.json()["detail"]
+    assert r_bad.status_code == 200
+    assert r_bad.json()["patient_consent"]["verified"] is False
 
     # Valid consent verification
     r_good = client.post(
@@ -485,7 +479,7 @@ def test_patient_consent_verification_workflow():
     assert c_data["aware_of_procedure"] is True
     assert c_data["consent_data_sharing"] is True
     assert c_data["consent_id"].startswith("DPDP-")
-    assert c_data["standard"] == "India DPDP Act 2023 & ABDM FHIR R4 Consent"
+    assert c_data["procedure_id"] == room["procedure_id"]
 
     # Reflected in room state
     room_state = client.get(f"/api/v2/rooms/{code}").json()

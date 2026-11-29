@@ -93,6 +93,8 @@ class ClinicalAccess:
         audit_event = None
         for pattern, event in (
             (r"/api/v2/patients(?:/.*)?", "patient_access"),
+            (r"/api/v2/reports/[^/]+/(?:signed|drafts/[^/]+)", "record_access"),
+            (r"/api/v2/runs/[^/]+/training-approval", "training_approval"),
             (r"/api/(?:signoff/[^/]+|v2/rooms/[^/]+/signoff)", "signoff"),
             (
                 r"/api/v2/(?:runs/[^/]+/review|findings/[^/]+/pathology|rooms/[^/]+/finding-review)",

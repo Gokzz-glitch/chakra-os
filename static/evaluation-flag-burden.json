@@ -1,0 +1,117 @@
+{
+  "original_clips": 60,
+  "original_frames": 250877,
+  "frame_model_evaluations": 1003508,
+  "operator": "strictly greater than",
+  "threshold": 0.7,
+  "by_model_and_source_label": [
+    {
+      "model": "chakranet",
+      "source_video_label": "dataset-labeled no polyp",
+      "clips": 20,
+      "flagged_clips": 20,
+      "flagged_frames": 58049,
+      "frames": 113016,
+      "flagged_frame_fraction": 0.5136352374884972
+    },
+    {
+      "model": "chakranet",
+      "source_video_label": "dataset-labeled polyp",
+      "clips": 25,
+      "flagged_clips": 25,
+      "flagged_frames": 91719,
+      "frames": 122763,
+      "flagged_frame_fraction": 0.7471225043376262
+    },
+    {
+      "model": "chakranet",
+      "source_video_label": "other lower-GI annotation",
+      "clips": 15,
+      "flagged_clips": 15,
+      "flagged_frames": 7658,
+      "frames": 15098,
+      "flagged_frame_fraction": 0.5072194992714267
+    },
+    {
+      "model": "pvt_pranet",
+      "source_video_label": "dataset-labeled no polyp",
+      "clips": 20,
+      "flagged_clips": 20,
+      "flagged_frames": 104011,
+      "frames": 113016,
+      "flagged_frame_fraction": 0.9203210164932399
+    },
+    {
+      "model": "pvt_pranet",
+      "source_video_label": "dataset-labeled polyp",
+      "clips": 25,
+      "flagged_clips": 25,
+      "flagged_frames": 120509,
+      "frames": 122763,
+      "flagged_frame_fraction": 0.9816394190431971
+    },
+    {
+      "model": "pvt_pranet",
+      "source_video_label": "other lower-GI annotation",
+      "clips": 15,
+      "flagged_clips": 15,
+      "flagged_frames": 14249,
+      "frames": 15098,
+      "flagged_frame_fraction": 0.9437673864087959
+    },
+    {
+      "model": "sepnet",
+      "source_video_label": "dataset-labeled no polyp",
+      "clips": 20,
+      "flagged_clips": 20,
+      "flagged_frames": 104449,
+      "frames": 113016,
+      "flagged_frame_fraction": 0.9241965739364337
+    },
+    {
+      "model": "sepnet",
+      "source_video_label": "dataset-labeled polyp",
+      "clips": 25,
+      "flagged_clips": 25,
+      "flagged_frames": 119089,
+      "frames": 122763,
+      "flagged_frame_fraction": 0.9700724159559476
+    },
+    {
+      "model": "sepnet",
+      "source_video_label": "other lower-GI annotation",
+      "clips": 15,
+      "flagged_clips": 15,
+      "flagged_frames": 13680,
+      "frames": 15098,
+      "flagged_frame_fraction": 0.9060802755331832
+    },
+    {
+      "model": "yolovit_vit",
+      "source_video_label": "dataset-labeled no polyp",
+      "clips": 20,
+      "flagged_clips": 20,
+      "flagged_frames": 1580,
+      "frames": 113016,
+      "flagged_frame_fraction": 0.013980321370425427
+    },
+    {
+      "model": "yolovit_vit",
+      "source_video_label": "dataset-labeled polyp",
+      "clips": 25,
+      "flagged_clips": 25,
+      "flagged_frames": 10309,
+      "frames": 122763,
+      "flagged_frame_fraction": 0.08397481325806636
+    },
+    {
+      "model": "yolovit_vit",
+      "source_video_label": "other lower-GI annotation",
+      "clips": 15,
+      "flagged_clips": 13,
+      "flagged_frames": 506,
+      "frames": 15098,
+      "flagged_frame_fraction": 0.03351437276460458
+    }
+  ]
+}

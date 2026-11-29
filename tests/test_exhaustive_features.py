@@ -33,6 +33,7 @@ def mock_l4_client(monkeypatch):
             status_code = 200
             def json(self):
                 return {
+                    "model_identity": {"model_id": kwargs["params"]["model_id"], "checkpoint_sha256": "0"*64},
                     "device": "NVIDIA L4 (Mocked Test)",
                     "latency_ms": 22.0,
                     "count": 1,
@@ -213,7 +214,8 @@ def test_feature_08_room_creation_and_pairing():
 # ==========================================
 # 9. Room Configuration Patching
 # ==========================================
-def test_feature_09_room_config_patching():
+def test_feature_09_room_config_patching(monkeypatch):
+    monkeypatch.setenv("VISION_MODEL_ID", "sepnet")
     """Verify PATCH /api/v2/rooms/{code}/config updates model, threshold, worker."""
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
@@ -246,6 +248,7 @@ def test_feature_10_standby_gate_and_depth1_websocket():
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
 
+    assert client.post(f"/api/v2/rooms/{code}/patient-consent", json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     with client.websocket_connect(f"/ws/v2/{code}/doctor") as doc_ws:
         with client.websocket_connect(f"/ws/v2/{code}/phone") as phone_ws:
             # Phone connects -> doctor gets phone_status
@@ -367,6 +370,7 @@ def test_feature_14_end_procedure_and_clinical_report():
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
 
+    assert client.post(f"/api/v2/rooms/{code}/patient-consent", json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     client.post(f"/api/v2/rooms/{code}/doctor-start")
     assert client.post(f"/api/v2/rooms/{code}/measurements", json={"right":3,"transverse":3,"left":2,"max_mm":6}).status_code == 200
     end_res = client.post(f"/api/v2/rooms/{code}/end-report")
@@ -382,18 +386,28 @@ def test_feature_14_end_procedure_and_clinical_report():
 # ==========================================
 # 15. Bilingual Patient Discharge Speech (Gemini TTS)
 # ==========================================
-def test_feature_15_bilingual_discharge_tts():
-    """Verify Gemini TTS audio synthesis endpoint."""
-    room = client.post("/api/v2/rooms").json()
-    code = room["code"]
-
-    tts_res = client.post(
-        f"/api/v2/rooms/{code}/tts",
-        json={"text": "Procedure completed successfully. Follow up in one week.", "voice_name": "Kore"},
-    )
-    assert tts_res.status_code == 200
-    data = tts_res.json()
-    assert "audio_b64" in data or "error" in data
+@pytest.mark.parametrize("language", ["en", "ta"])
+def test_feature_15_bilingual_discharge_tts(language, monkeypatch):
+    """Room speech needs a report and delegates only the language and approved voice."""
+    code = client.post("/api/v2/rooms").json()["code"]
+    room = f"/api/v2/rooms/{code}"
+    request_body = {"language": language, "voice_name": "Kore"}
+    assert client.post(room + "/tts", json=request_body).status_code == 409
+    assert client.post(room + "/patient-consent", json={
+        "aware_of_procedure": True, "consent_data_sharing": True,
+    }).is_success
+    assert client.post(room + "/doctor-start").is_success
+    assert client.post(room + "/measurements", json={
+        "right": 2, "transverse": 2, "left": 2, "max_mm": 0,
+    }).is_success
+    assert client.post(room + "/end-report").is_success
+    from unittest.mock import Mock
+    synthesize = Mock(return_value={"audio_b64": "c3ludGhldGlj"})
+    monkeypatch.setattr(main, "synthesize_discharge_audio", synthesize)
+    result = client.post(room + "/tts", json=request_body)
+    assert result.is_success
+    assert result.json() == synthesize.return_value
+    synthesize.assert_called_once_with(language, "Kore")
 
 
 # ==========================================
@@ -404,6 +418,7 @@ def test_feature_16_mandatory_hitl_attestation_gate():
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
 
+    assert client.post(f"/api/v2/rooms/{code}/patient-consent", json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     client.post(f"/api/v2/rooms/{code}/doctor-start")
     assert client.post(f"/api/v2/rooms/{code}/measurements", json={"right":3,"transverse":3,"left":2,"max_mm":6}).status_code == 200
     client.post(f"/api/v2/rooms/{code}/end-report")
@@ -422,12 +437,13 @@ def test_feature_17_bigquery_commit_and_mcp_analytics():
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
 
+    assert client.post(f"/api/v2/rooms/{code}/patient-consent", json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     client.post(f"/api/v2/rooms/{code}/doctor-start")
     assert client.post(f"/api/v2/rooms/{code}/measurements", json={"right":3,"transverse":3,"left":2,"max_mm":6}).status_code == 200
-    client.post(f"/api/v2/rooms/{code}/end-report")
+    end_res = client.post(f"/api/v2/rooms/{code}/end-report")
 
     # Attested signoff (200)
-    sign_res = client.post(f"/api/v2/rooms/{code}/signoff", json={"hitl_attested": True})
+    sign_res = client.post(f"/api/v2/rooms/{code}/signoff", json={"hitl_attested": True, "draft_digest": end_res.json()["report"]["draft_digest"]})
     assert sign_res.status_code == 200
     assert sign_res.json()["report"]["status"] == "FINAL"
     assert sign_res.json()["bigquery"]["mcp_endpoint"] == "https://bigquery.googleapis.com/mcp"
@@ -509,6 +525,6 @@ def test_feature_21_v1_legacy_endpoints():
     proc_id = data["report"]["procedure_id"]
 
     # V1 signoff
-    r_v1_sign = client.post(f"/api/signoff/{proc_id}", json={"hitl_attested": True})
+    r_v1_sign = client.post(f"/api/signoff/{proc_id}", json={"hitl_attested": True, "draft_digest": data["report"]["draft_digest"]})
     assert r_v1_sign.status_code == 200
     assert r_v1_sign.json()["report"]["status"] == "FINAL"

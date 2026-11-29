@@ -24,6 +24,11 @@ cache = {}
 last_check = 0
 snapshot = None
 
+@router.get("/v2/assets/evaluation-flag-burden.json")
+def flag_burden():
+    return FileResponse("static/evaluation-flag-burden.json", media_type="application/json")
+
+
 @router.get("/v2/assets/evaluation-galaxy.js")
 def script():
     return FileResponse("static/evaluation-galaxy.js", media_type="text/javascript")

@@ -17,6 +17,8 @@ os.environ.update(
     CHAKRA_REGION="test",
     ALLOWED_HOSTS="http://testserver",
     VISION_URL="http://vision.invalid",
+    VISION_MODEL_ID="yolovit_yolo",
+    VISION_CHECKPOINT_SHA256="0"*64,
 )
 with patch("google.cloud.storage.Client", side_effect=RuntimeError("offline storage")):
     import main
@@ -79,6 +81,49 @@ def media(tmp_path_factory):
     return str(directory)
 
 
+class VersionedBucket:
+    """Small generation-checked storage double for review state and independent clearances."""
+    def __init__(self):
+        self.records = {}
+
+    def blob(self, name):
+        from google.api_core.exceptions import NotFound, PreconditionFailed
+        records = self.records
+        class Blob:
+            def reload(self, **kwargs):
+                if name not in records:
+                    raise NotFound("missing")
+                self.generation = records[name][0]
+
+            def download_as_bytes(self, if_generation_match, **kwargs):
+                self.reload()
+                if self.generation != if_generation_match:
+                    raise PreconditionFailed("changed")
+                return records[name][1]
+
+            def upload_from_string(self, value, if_generation_match, **kwargs):
+                generation = records.get(name, (0, b""))[0]
+                if generation != if_generation_match:
+                    raise PreconditionFailed("changed")
+                records[name] = generation + 1, value.encode()
+
+        blob = Blob()
+        blob.name = name
+        return blob
+
+    def list_blobs(self, prefix, **kwargs):
+        return [self.blob(key) for key in sorted(self.records) if key.startswith(prefix)]
+
+
+@pytest.fixture(autouse=True)
+def training_stores(monkeypatch):
+    import training_governance
+    reviews, releases = VersionedBucket(), VersionedBucket()
+    monkeypatch.setattr(training_governance, "review_store", lambda: reviews)
+    monkeypatch.setattr(training_governance, "release_store", lambda: releases)
+    return reviews, releases
+
+
 @pytest.fixture(autouse=True)
 def offline_services(monkeypatch, media):
     import pathology_journal
@@ -100,6 +145,9 @@ def offline_services(monkeypatch, media):
             objects[self.key] = value.encode()
 
         def download_as_bytes(self, **kwargs):
+            if self.key not in objects:
+                from google.api_core.exceptions import NotFound
+                raise NotFound("missing")
             return objects[self.key]
 
     journal = SimpleNamespace(
@@ -115,7 +163,8 @@ def offline_services(monkeypatch, media):
 
     async def health(*args, **kwargs):
         response = MagicMock()
-        response.json.return_value = {"status": "ready"}
+        response.json.return_value = {"status":"ready","gpu":"simulator","model_identity":{
+            "model_id":os.environ["VISION_MODEL_ID"], "checkpoint_sha256":"0"*64}}
         return response
 
     monkeypatch.setattr(Models, "generate_content", unavailable)
@@ -132,6 +181,7 @@ def offline_services(monkeypatch, media):
     monkeypatch.setattr(storage, "Client", lambda **kwargs: storage_client)
     monkeypatch.setattr(main.HTTP_CLIENT, "get", health)
     database = MagicMock()
+    database.query.return_value.error_result = None
     database.insert_rows_json.return_value = []
     monkeypatch.setattr(bigquery, "Client", lambda **kwargs: database)
     monkeypatch.setattr(main, "DEMO_CACHE_DIR", media)

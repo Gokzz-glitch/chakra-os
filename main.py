@@ -1,6 +1,9 @@
 import secrets, logging, binascii
+import live_model
+import signed_reports
 import pathology_journal
 import security_windows
+import training_governance as governance
 from security_settings import HEADERS, TENANT, REGION, PROJECT, MEDIA_BUCKET as GCS_BUCKET, VISION_URL, browser_origins
 import asyncio, base64, datetime, io, json, os, re, tempfile, time, uuid
 from typing import Literal
@@ -12,7 +15,7 @@ from fastapi import FastAPI, File, Form, Header, HTTPException, Request, Respons
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse, FileResponse, JSONResponse
 from google.cloud import storage
-from pydantic import BaseModel, Field, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from clinical_pipeline import (
     build_clinical_report,
     commit_and_query_bq,
@@ -40,7 +43,7 @@ app.add_middleware(
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With", "Accept"],
 )
 
 @app.exception_handler(Exception)
@@ -369,13 +372,19 @@ def v2_doctor():
 # ---- Shared Health & V1 Endpoints ----
 @app.get("/api/warmup")
 async def warmup():
-    if not VISION_URL:
-        return {"status": "offline", "gpu": "CPU Fallback"}
     try:
-        r = await HTTP_CLIENT.get(f"{VISION_URL}/warmup", timeout=5.0)
-        return r.json()
-    except Exception as e:
-        return {"status": "warming", "detail": str(e)}
+        live_model.configured_identity()
+        headers = await live_model.worker_headers(VISION_URL, is_prod)
+        response = await HTTP_CLIENT.get(f"{VISION_URL}/warmup", headers=headers, timeout=5)
+        response.raise_for_status()
+        data = response.json()
+        identity = live_model.checked_identity(data)
+        if data.get("status") != "ready":
+            raise ValueError("Worker unavailable")
+        return {"status": "ready", "gpu": data.get("gpu") or "Device unreported", "model_identity": identity}
+    except Exception:
+        return {"status": "unavailable", "model_identity": None}
+
 
 @app.post("/api/analyze")
 async def v1_analyze(
@@ -385,34 +394,44 @@ async def v1_analyze(
 ):
     img_bytes = validate_image(await file.read(MAX_IMAGE_BYTES + 1))
     vision = await detect_image(img_bytes, safe_filename(file.filename))
-    proc_id = f"PROC-{datetime.date.today().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    proc_id = f"PROC-{datetime.date.today().strftime('%Y%m%d')}-{uuid.uuid4().hex.upper()}"
     payload = {
         "procedure_id": proc_id, "endoscopist_id": request.state.clinician_email,
         "patient_anonymized_id": f"ABHA-HASH-{uuid.uuid4().hex[:6].upper()}",
         "withdrawal_time_seconds": withdrawal_sec,
         "bbps_scores": {"right": bbps_r, "transverse": bbps_t, "left": bbps_l},
+        "model_identity": vision["model_identity"],
+        "edge_model": vision["model_identity"]["model_id"] + "@" + vision["model_identity"]["checkpoint_sha256"],
         "detections": vision.get("detections", []), "latency_ms": vision.get("latency_ms", 0.0),
     }
     report = build_clinical_report(payload, hitl_approved=False)
-    SESSIONS_V1[proc_id] = payload
+    report = signed_reports.save_draft(payload, report, "legacy")
     return {"vision": vision, "report": report}
 
 class SignoffReq(BaseModel):
     hitl_attested: StrictBool
+    draft_digest: Optional[str] = None
 
 @app.post("/api/signoff/{proc_id}")
 def v1_signoff(proc_id: str, request: Request, attestation: "SignoffReq"):
     if not attestation.hitl_attested:
         raise HTTPException(400, "Clinician attestation required")
-    if proc_id not in SESSIONS_V1:
-        raise HTTPException(404, "Procedure ID not found")
-    payload = dict(SESSIONS_V1[proc_id], signed_by=request.state.clinician_email)
-    final_report = build_clinical_report(payload, hitl_approved=True)
-    return {"report": final_report, "bigquery": commit_and_query_bq(payload, final_report, hitl_approved=True)}
+    return signed_reports.finalize(proc_id, attestation.draft_digest, request.state.clinician_email, commit_and_query_bq)
+
+
+@app.get("/api/v2/reports/{proc_id}/drafts/{digest}")
+def read_report_draft(proc_id: str, digest: str):
+    return {"report": signed_reports.reviewed_draft(proc_id, digest)}
+
+
+@app.get("/api/v2/reports/{proc_id}/signed")
+def read_signed_report(proc_id: str):
+    return signed_reports.signed_record(proc_id)
+
 
 # ---- V2 Session, Pairing & Clinical Workflow APIs ----
 class RoomConfigUpdate(BaseModel):
-    model: str = "yolovit_yolo"
+    model: Optional[str] = None
     conf: float = 0.45
     worker: str = "cloud_run_l4"
     endoscopist_id: str = "DR-GOKUL-R"
@@ -429,14 +448,43 @@ class FindingReviewReq(BaseModel):
     decision: Literal["accepted", "dismissed"]
 
 class TtsReq(BaseModel):
-    text: str
-    voice_name: str = "Kore"
+    model_config = ConfigDict(extra="forbid")
+    language: Literal["en", "ta"]
+    voice_name: Literal["Kore", "Puck"] = "Kore"
+
+
+class ReportScores(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    right: int = Field(ge=0, le=3)
+    transverse: int = Field(ge=0, le=3)
+    left: int = Field(ge=0, le=3)
+
+
+class DraftReportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    bbps_scores: ReportScores
+    withdrawal_time_seconds: Optional[int] = Field(None, ge=0, le=86400)
+    max_mm: Optional[float] = Field(None, ge=0, le=1000, allow_inf_nan=False)
+    accepted_count: int = Field(0, ge=0, le=128)
 
 class PatientConsentReq(BaseModel):
-    aware_of_procedure: bool = True
-    consent_data_sharing: bool = True
-    patient_signature: Optional[str] = "PATIENT_VERIFIED"
-    language: str = "en"
+    aware_of_procedure: StrictBool
+    consent_data_sharing: StrictBool
+    language: Literal["en", "ta"] = "en"
+
+
+def has_care_consent(room):
+    consent = room.get("patient_consent") or {}
+    return (consent.get("verified") is True
+            and consent.get("procedure_id") == room["procedure_id"]
+            and consent.get("patient_anonymized_id") == room["patient_anonymized_id"]
+            and consent.get("hospital_id") == TENANT)
+
+
+def require_care_consent(room):
+    if not has_care_consent(room):
+        raise HTTPException(409, "Record patient consent for this procedure before continuing.")
+
 
 # ---- Standalone Public AI/GPU Endpoints ----
 @app.post("/api/v2/voice-parse")
@@ -446,13 +494,17 @@ def standalone_voice_parse(req: VoiceNoteReq):
     return {"ok": True, "parsed": parse_voice_note(req.transcript)}
 
 @app.post("/api/v2/report")
-def standalone_report(payload: Dict[str, Any]):
-    report = build_clinical_report(payload, hitl_approved=False)
+def standalone_report(payload: DraftReportRequest, request: Request):
+    telemetry = payload.model_dump(exclude={"accepted_count"})
+    telemetry.update(procedure_id="DRAFT-" + uuid.uuid4().hex, patient_anonymized_id="unassigned",
+                     endoscopist_id=request.state.clinician_email,
+                     approved_findings=[{} for _ in range(payload.accepted_count)])
+    report = build_clinical_report(telemetry, hitl_approved=False)
     return {"ok": True, "report": report}
 
 @app.post("/api/v2/tts")
 def standalone_tts(req: TtsReq):
-    result = synthesize_discharge_audio(req.text, req.voice_name)
+    result = synthesize_discharge_audio(req.language, req.voice_name)
     if not result.get("audio_b64"):
         raise HTTPException(503, "Speech synthesis unavailable")
     return Response(base64.b64decode(result["audio_b64"], validate=True), media_type="audio/wav")
@@ -463,22 +515,28 @@ async def standalone_admin_test_frame(file: UploadFile = File(...)):
     return await detect_image(raw, safe_filename(file.filename))
 
 
-async def detect_image(raw, filename, confidence=None, timeout=10):
+async def detect_image(raw, filename, confidence=None, timeout=10, *, selected=None):
     try:
-        if not VISION_URL:
-            raise ValueError("Inference service is unconfigured")
+        expected = live_model.configured_identity()
+        if selected is not None and selected != expected["model_id"]:
+            raise ValueError("Selected model cannot be served")
+        headers = await live_model.worker_headers(VISION_URL, is_prod)
+        params = dict(expected)
+        if confidence is not None:
+            params["conf"] = confidence
         response = await HTTP_CLIENT.post(
-            f"{VISION_URL}/detect", params={"conf": confidence} if confidence is not None else {},
+            f"{VISION_URL}/detect", params=params, headers=headers,
             files={"file": (filename, raw, "image/png" if raw.startswith(b"\x89PNG") else "image/jpeg")},
             timeout=timeout)
         response.raise_for_status()
         result = response.json()
+        result["model_identity"] = live_model.checked_identity(result)
         if not isinstance(result.get("detections"), list) or type(result.get("count")) is not int:
             raise ValueError("Incomplete inference result")
         if result["count"] != len(result["detections"]):
             raise ValueError("Inconsistent detection count")
         return result
-    except (httpx.HTTPError, OSError, ValueError, AttributeError) as exc:
+    except Exception as exc:
         raise HTTPException(503, "Inference is unavailable") from exc
 
 
@@ -489,8 +547,19 @@ def session_context(request: Request):
 
 
 @app.get("/api/v2/catalog")
-def get_catalog():
-    return {"models": MODEL_CATALOG, "vision_url": VISION_URL}
+async def get_catalog():
+    status = await warmup()
+    live = status["model_identity"]
+    catalog = [dict(m, selectable=False, default=False,
+                    status="Offline catalog entry") for m in MODEL_CATALOG]
+    if live:
+        match = next((m for m in catalog if m["id"] == live["model_id"]), None)
+        if match is None:
+            match = {"id": live["model_id"], "name": live["model_id"], "type": "Detection"}
+            catalog.append(match)
+        match.update(selectable=True, default=True, status="Worker identity verified",
+                     checkpoint_sha256=live["checkpoint_sha256"])
+    return {"models": catalog, "vision_url": VISION_URL, "live": live}
 
 @app.get("/api/v2/analytics")
 def analytics():
@@ -587,7 +656,7 @@ async def create_room():
     code = str(100000 + secrets.randbelow(900000))
     while code in ROOMS:
         code = str(100000 + secrets.randbelow(900000))
-    proc_id = f"PROC-{datetime.date.today().strftime('%Y%m%d')}-{code}"
+    proc_id = f"PROC-{datetime.date.today().strftime('%Y%m%d')}-{uuid.uuid4().hex.upper()}"
     ROOMS[code] = {
         "pairing_expires_at": time.monotonic() + 900,
         "code": code,
@@ -603,7 +672,9 @@ async def create_room():
             "verified_at": None,
             "hospital_id": TENANT,
         },
-        "model": "yolovit_yolo",
+        "model": os.getenv("VISION_MODEL_ID") or None,
+        "model_identity": None,
+        "frames_flagged": 0,
         "conf": 0.45,
         "worker": "cloud_run_l4",
         "phone_connected": False,
@@ -638,25 +709,24 @@ def get_room(code: str, request: Request):
 async def verify_patient_consent(code: str, req: PatientConsentReq):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
-    if not req.aware_of_procedure or not req.consent_data_sharing:
-        raise HTTPException(
-            400,
-            detail="Patient must verify awareness of the procedure and consent to data sharing to proceed."
-        )
     r = ROOMS[code]
+    verified = req.aware_of_procedure and req.consent_data_sharing
+    r["last_payload"] = None
+    if not verified:
+        r["doctor_started"] = False
     consent_id = f"DPDP-{uuid.uuid4().hex[:8].upper()}"
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
     consent_record = {
-        "verified": True,
-        "aware_of_procedure": True,
-        "consent_data_sharing": True,
+        "verified": verified,
+        "aware_of_procedure": req.aware_of_procedure,
+        "consent_data_sharing": req.consent_data_sharing,
         "consent_id": consent_id,
         "verified_at": now_iso,
-        "patient_signature": req.patient_signature or "PATIENT_VERIFIED",
+        "procedure_id": r["procedure_id"],
+        "scope": "procedure_capture_and_clinical_review",
         "patient_anonymized_id": r["patient_anonymized_id"],
         "hospital_id": TENANT,
         "language": req.language,
-        "standard": "India DPDP Act 2023 & ABDM FHIR R4 Consent",
     }
     r["patient_consent"] = consent_record
     await _broadcast(code, ["admin", "doctor", "phone"], {
@@ -676,8 +746,14 @@ async def update_config(code: str, cfg: RoomConfigUpdate, request: Request):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
     r = ROOMS[code]
+    health = await warmup()
+    live = health.get("model_identity")
+    if not live:
+        raise HTTPException(503, "No verified live worker")
+    if (cfg.model is not None and cfg.model != live["model_id"]) or cfg.worker != "cloud_run_l4":
+        raise HTTPException(409, "Model or worker is unavailable for live inference")
     r["last_payload"] = None
-    r["model"] = cfg.model
+    r["model"] = live["model_id"]
     r["conf"] = max(0.1, min(0.95, cfg.conf))
     r["worker"] = cfg.worker
     r["endoscopist_id"] = cfg.endoscopist_id
@@ -709,6 +785,7 @@ async def doctor_start(code: str):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
     r = ROOMS[code]
+    require_care_consent(r)
     if r["doctor_started"]:
         return {"ok": True, "doctor_started": True}
     r["last_payload"] = None
@@ -762,7 +839,7 @@ async def admin_test_frame(code: str, file: UploadFile = File(...)):
     raw = validate_image(await file.read(MAX_IMAGE_BYTES + 1))
     if r["worker"] != "cloud_run_l4":
         raise HTTPException(503, "Selected worker does not support inference")
-    res = await detect_image(raw, safe_filename(file.filename), r["conf"])
+    res = await detect_image(raw, safe_filename(file.filename), r["conf"], selected=r["model"])
     _record_test_frame_run(r, safe_filename(file.filename) or "admin_test_frame.jpg", res)
     return res
 
@@ -771,6 +848,7 @@ async def end_and_generate_report(code: str):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
     r = ROOMS[code]
+    require_care_consent(r)
     r["doctor_started"] = False
     if r["withdrawal_sec"] is None and r["started_ts"] is not None:
         r["withdrawal_sec"] = max(0, int(time.time() - r["started_ts"]))
@@ -778,7 +856,7 @@ async def end_and_generate_report(code: str):
     gcs_uri = None
     if approved and approved[0].get("thumb_b64"):
         gcs_uri = upload_evidence_frame(r["procedure_id"], approved[0]["thumb_b64"])
-    mean_lat = round(sum(r["latencies"]) / len(r["latencies"]), 1) if r["latencies"] else 28.0
+    mean_lat = round(sum(r["latencies"]) / len(r["latencies"]), 1) if r["latencies"] else None
     payload = {
         "procedure_id": r["procedure_id"],
         "endoscopist_id": r["endoscopist_id"],
@@ -790,12 +868,15 @@ async def end_and_generate_report(code: str):
         "voice_notes": r["voice_notes"],
         "max_mm": r.get("max_mm"),
         "latency_ms": mean_lat,
-        "edge_model": f"{r['model']} ({r['worker']})",
+        "model_identity": r.get("model_identity"),
+        "edge_model": (r["model_identity"]["model_id"] + "@" + r["model_identity"]["checkpoint_sha256"]
+                       if r.get("model_identity") else "No verified inference"),
         "evidence_gcs_uri": gcs_uri,
     }
     if any(v is None for v in r["bbps_scores"].values()):
         raise HTTPException(409, "Enter all three bowel preparation scores")
     report = build_clinical_report(payload, hitl_approved=False)
+    report = signed_reports.save_draft(payload, report, "room")
     r["last_payload"] = payload
     r["last_report"] = report
     _record_procedure_run(r, approved, mean_lat, gcs_uri)
@@ -806,7 +887,9 @@ async def end_and_generate_report(code: str):
 def room_tts(code: str, req: TtsReq):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
-    return synthesize_discharge_audio(req.text, req.voice_name)
+    if not ROOMS[code].get("last_report"):
+        raise HTTPException(409, "Generate a discharge report before requesting audio")
+    return synthesize_discharge_audio(req.language, req.voice_name)
 
 @app.post("/api/v2/rooms/{code}/signoff")
 async def room_signoff(code: str, req: SignoffReq, request: Request):
@@ -815,22 +898,24 @@ async def room_signoff(code: str, req: SignoffReq, request: Request):
     if not req.hitl_attested:
         raise HTTPException(400, "Mandatory clinician HITL attestation required before BigQuery commit")
     r = ROOMS[code]
+    require_care_consent(r)
     if not r.get("measurements_confirmed") or r.get("withdrawal_sec") is None:
         raise HTTPException(409, "Confirm clinical measurements and record withdrawal time before sign-off")
     if not r.get("last_payload"):
         raise HTTPException(400, "Generate report before sign-off")
     if any(f.get("status") not in {"accepted", "dismissed"} for f in r["findings"]):
         raise HTTPException(409, "Review pending findings before sign-off")
-    r["last_payload"]["signed_by"] = request.state.clinician_email
-    final_report = build_clinical_report(r["last_payload"], hitl_approved=True)
-    bq_res = commit_and_query_bq(r["last_payload"], final_report, hitl_approved=True)
-    await _broadcast(code, ["doctor"], {"type": "signed_off", "bigquery": bq_res})
-    return {"report": final_report, "bigquery": bq_res}
+    if req.draft_digest != r["last_report"]["draft_digest"]:
+        raise HTTPException(409, "Review the current draft before signing")
+    result = signed_reports.finalize(r["procedure_id"], req.draft_digest, request.state.clinician_email,
+                                     commit_and_query_bq, room_verified=True)
+    await _broadcast(code, ["doctor"], {"type": "signed_off", "bigquery": result["bigquery"]})
+    return result
 
 # ---- Real-Time WebSocket Room (Depth-1 Non-Blocking L4 Relay) ----
 async def _process_phone_frame(code: str, msg: Dict[str, Any]):
     r = ROOMS.get(code)
-    if not r or not r.get("doctor_started"):
+    if not r or not r.get("doctor_started") or not has_care_consent(r):
         if r:
             r["in_flight"] = False
         return
@@ -839,7 +924,12 @@ async def _process_phone_frame(code: str, msg: Dict[str, Any]):
         raw = decode_frame(raw_b64)
         if r["worker"] != "cloud_run_l4" or not VISION_URL:
             raise RuntimeError("Inference backend unavailable")
-        vision = await detect_image(raw, "frame", r["conf"], timeout=3)
+        vision = await detect_image(raw, "frame", r["conf"], timeout=3, selected=r["model"])
+        identity = vision["model_identity"]
+        if r.get("model_identity") not in (None, identity):
+            raise ValueError("Model identity changed during procedure")
+        r["model_identity"] = dict(identity)
+        r["frames_flagged"] += int(bool(vision["count"]))
 
         r["frames_processed"] += 1
         lat = float(vision.get("latency_ms", 0.0))
@@ -863,7 +953,7 @@ async def _process_phone_frame(code: str, msg: Dict[str, Any]):
 
         await _broadcast(code, ["admin"], {"type": "frame_status", "frames_processed": r["frames_processed"], "latency_ms": lat})
         await _broadcast(code, ["doctor"], {
-            "type": "hud_frame",
+            "type": "hud_frame", "model_identity": identity,
             "overlay_jpg_b64": vision.get("overlay_jpg_b64", ""),
             "device": vision.get("device", "NVIDIA L4"),
             "latency_ms": lat,
@@ -1069,7 +1159,7 @@ PRESEEDED_RUNS: List[Dict[str, Any]] = [
         "execution_worker": "Cloud Run NVIDIA L4",
         "status": "COMPLETED",
         "review_status": "accepted",
-        "fl_eligible": True,
+        "fl_eligible": False,
         "media_url": "/api/v2/demo-videos/ldpolyp_clip01.mp4",
         "hospital_id": TENANT,
         "clinician_label": "accepted",
@@ -1125,7 +1215,7 @@ PRESEEDED_RUNS: List[Dict[str, Any]] = [
         "execution_worker": "Cloud Run NVIDIA L4",
         "status": "COMPLETED",
         "review_status": "accepted",
-        "fl_eligible": True,
+        "fl_eligible": False,
         "media_url": "/api/v2/demo-videos/1_35.avi",
         "hospital_id": TENANT,
         "clinician_label": "accepted",
@@ -1166,28 +1256,29 @@ _init_run_logs()
 
 def _save_run_log(run: Dict[str, Any]):
     run_id = run["run_id"]
-    RUN_LOGS[run_id] = run
     try:
         st = storage.Client(project=PROJECT)
         blob = st.bucket(GCS_BUCKET).blob(f"run_logs/{run_id}.json")
-        blob.upload_from_string(json.dumps(run, indent=2), content_type="application/json")
-    except Exception:
-        pass
+        blob.upload_from_string(json.dumps(run, indent=2), content_type="application/json", if_generation_match=0, timeout=5)
+    except Exception as exc:
+        raise HTTPException(503, "Run could not be saved") from exc
+    RUN_LOGS[run_id] = run
 
 def _record_test_frame_run(room: Dict[str, Any], filename: str, result: Dict[str, Any]) -> str:
     new_run_id = uuid.uuid4().hex[:8]
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
     dets = result.get("detections", [])
-    flagged_cnt = len(dets) if dets else (1 if result.get("count", 0) > 0 else 0)
-    lat = float(result.get("latency_ms", 22.4))
-    fps_val = round(1000.0 / lat, 2) if lat > 0 else 44.6
+    flagged_cnt = int(bool(dets))
+    lat = result.get("latency_ms")
+    fps_val = round(1000.0 / lat, 2) if lat and lat > 0 else None
     media_url = f"/api/v2/demo-videos/{filename}" if filename in ["ldpolyp_clip01.mp4", "sun_seg_seq01.mp4", "1_35.avi", "1_1.avi", "1_11.avi"] else None
 
     run_record = {
         "run_id": new_run_id,
         "timestamp": now_iso,
         "input_clip": filename,
-        "model": room.get("model", "yolovit_yolo"),
+        "model": result["model_identity"]["model_id"],
+        "checkpoint_sha256": result["model_identity"]["checkpoint_sha256"],
         "threshold": float(room.get("conf", 0.45)),
         "frames_total": 1,
         "frames_flagged": flagged_cnt,
@@ -1222,17 +1313,18 @@ def _record_test_frame_run(room: Dict[str, Any], filename: str, result: Dict[str
     _save_run_log(run_record)
     return new_run_id
 
-def _record_procedure_run(room: Dict[str, Any], approved: List[Dict[str, Any]], mean_lat: float, gcs_uri: Optional[str]) -> str:
+def _record_procedure_run(room: Dict[str, Any], approved: List[Dict[str, Any]], mean_lat: Optional[float], gcs_uri: Optional[str]) -> str:
     new_run_id = uuid.uuid4().hex[:8]
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    f_total = room.get("frames_processed", 0) or 1
-    f_flagged = len(approved) or len(room.get("findings", []))
-    fps_val = round(1000.0 / mean_lat, 2) if mean_lat > 0 else 35.7
+    f_total = room.get("frames_processed", 0)
+    f_flagged = room.get("frames_flagged", 0)
+    fps_val = round(1000.0 / mean_lat, 2) if mean_lat and mean_lat > 0 else None
     proc_run = {
         "run_id": new_run_id,
         "timestamp": now_iso,
         "input_clip": f"procedure_{room['procedure_id']}.mp4",
-        "model": room.get("model", "yolovit_yolo"),
+        "model": (room.get("model_identity") or {}).get("model_id"),
+        "checkpoint_sha256": (room.get("model_identity") or {}).get("checkpoint_sha256"),
         "threshold": float(room.get("conf", 0.45)),
         "frames_total": f_total,
         "frames_flagged": f_flagged,
@@ -1240,7 +1332,7 @@ def _record_procedure_run(room: Dict[str, Any], approved: List[Dict[str, Any]], 
         "execution_worker": "Cloud Run NVIDIA L4" if room.get("worker") == "cloud_run_l4" else "CPU Preview Mode",
         "status": "COMPLETED",
         "review_status": "accepted" if approved else "pending",
-        "fl_eligible": True if approved else False,
+        "fl_eligible": False,
         "media_url": gcs_uri,
         "hospital_id": TENANT,
         "procedure_id": room["procedure_id"],
@@ -1265,44 +1357,15 @@ def _record_procedure_run(room: Dict[str, Any], approved: List[Dict[str, Any]], 
 
 @app.get("/api/v2/runs")
 def get_runs():
-    runs = [r for r in RUN_LOGS.values() if r.get("hospital_id") == TENANT]
+    runs = [governance.present(r, governance.read_state(r["run_id"])[0])
+            for r in list(RUN_LOGS.values()) if r.get("hospital_id") == TENANT]
     return {"runs": runs, "total": len(runs)}
 
 @app.get("/api/v2/runs/export-fl-manifest")
 def export_fl_manifest(hospital_id: Optional[str] = TENANT):
     if hospital_id != TENANT:
         raise HTTPException(403, "Tenant mismatch")
-    lines = []
-    for r in RUN_LOGS.values():
-        if r.get("fl_eligible") or r.get("review_status") in ("accepted", "dismissed"):
-            if r.get("hospital_id") != TENANT:
-                continue
-            media_uri = r.get("gcs_media_uri") or f"gs://{GCS_BUCKET}/demo_videos/{r.get('input_clip') or (r['run_id'] + '.mp4')}"
-            manifest_item = {
-                "run_id": r["run_id"],
-                "hospital_id": r.get("hospital_id", TENANT),
-                "timestamp": r.get("timestamp"),
-                "model_id": r.get("model"),
-                "decision": r.get("review_status") or r.get("clinician_label") or "accepted",
-                "clinician_notes": scrub_phi(r.get("clinician_notes") or ""),
-                "input_clip": r.get("input_clip"),
-                "gcs_media_uri": media_uri,
-                "frames_total": r.get("frames_total", 0),
-                "frames_flagged": r.get("frames_flagged", 0),
-                "fps": r.get("fps", 30.0),
-                "fl_eligible": True,
-                "evidence_uris": r.get("gcs_evidence_uris") or [
-                    f"gs://{GCS_BUCKET}/run_logs/{r['run_id']}_evidence.jpg"
-                ],
-                "anonymized_metadata": {
-                    "zero_phi": True,
-                    "reviewed": bool(r.get("reviewer_id")),
-                    "fl_curation_round": "FL-CYCLE-2026-Q1",
-                },
-            }
-            lines.append(json.dumps(manifest_item))
-
-    content = "\n".join(lines) + ("\n" if lines else "")
+    content = governance.manifest()
     return Response(
         content=content,
         media_type="application/x-jsonlines",
@@ -1322,13 +1385,13 @@ def get_run(run_id: str):
                 data = json.loads(blob.download_as_text())
                 if data.get("hospital_id") == TENANT and data.get("run_id") == run_id:
                     RUN_LOGS[run_id] = data
-                    return data
+                    return governance.present(data, governance.read_state(run_id)[0])
         except Exception:
             pass
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
     if RUN_LOGS[run_id].get("hospital_id") != TENANT:
         raise HTTPException(404, "Unknown run")
-    return RUN_LOGS[run_id]
+    return governance.present(RUN_LOGS[run_id], governance.read_state(run_id)[0])
 
 @app.post("/api/v2/runs/{run_id}/review")
 def review_run(run_id: str, req: RunReviewReq, request: Request):
@@ -1337,17 +1400,42 @@ def review_run(run_id: str, req: RunReviewReq, request: Request):
     decision = req.decision.lower().strip()
     if decision not in ("accepted", "dismissed"):
         raise HTTPException(status_code=400, detail="Decision must be 'accepted' or 'dismissed'")
-    r = RUN_LOGS[run_id]
-    clean_notes = scrub_phi(req.reason or "")
-    clean_reviewer = request.state.clinician_email
-    r["review_status"] = decision
-    r["clinician_label"] = decision
-    r["clinician_notes"] = clean_notes
-    r["reviewer_id"] = clean_reviewer
-    r["reviewed_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    r["fl_eligible"] = True
-    _save_run_log(r)
-    return {"ok": True, "run": r}
+    _, version = governance.read_state(run_id)
+    state = {"tenant": TENANT, "run_id": run_id, "decision": decision, "reason": scrub_phi(req.reason or ""),
+             "reviewer": request.state.clinician_email, "reviewed_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    governance.save_state(state, version)
+    return {"ok": True, "run": governance.present(RUN_LOGS[run_id], state)}
+
+
+class TrainingApproval(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    release_id: uuid.UUID
+
+
+@app.put("/api/v2/runs/{run_id}/training-approval")
+def approve_training(run_id: str, req: TrainingApproval, request: Request):
+    state, version = governance.read_state(run_id)
+    if state.get("decision") not in {"accepted", "dismissed"}:
+        raise HTTPException(409, "Review this run before assigning training clearance")
+    actor = request.state.clinician_email
+    release_id = str(req.release_id)
+    clearance = governance.release_version(run_id, release_id, actor)
+    if clearance is None:
+        raise HTTPException(403, "Valid independently issued training clearance is required")
+    state.update(release_id=release_id, release_version=clearance[0], derivative_sha256=clearance[1], approved_by=actor)
+    governance.save_state(state, version)
+    return {"ok": True, "fl_eligible": True}
+
+
+@app.delete("/api/v2/runs/{run_id}/training-approval")
+def revoke_training(run_id: str):
+    state, version = governance.read_state(run_id)
+    if state.get("release_id"):
+        for field in ("release_id", "release_version", "derivative_sha256", "approved_by"):
+            state.pop(field, None)
+        governance.save_state(state, version)
+    return {"ok": True, "fl_eligible": False}
+
 
 from evaluation_map import router as evaluation_map_router
 app.include_router(evaluation_map_router)

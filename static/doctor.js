@@ -73,7 +73,7 @@ async function connect(){
       const b=m.bbps_scores;
       bbpsTxt.textContent=`${b.right+b.transverse+b.left}/9 (${b.right}-${b.transverse}-${b.left})`;
       tLoc.textContent=m.suspected_location;
-      voiceLog.textContent='Gemini parsed: '+m.parsed.clinical_note;
+      voiceLog.textContent='Parsed note: '+m.parsed.clinical_note;
     }
   };
 }
@@ -101,8 +101,12 @@ async function rev(id,dec){
 }
 function toggleVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR) { voiceLog.textContent='Speech recognition unavailable'; return; }
-  const rec=new SR(); rec.lang='en-IN';
+  if(!SR || !('processLocally' in SR.prototype)) {
+    voiceLog.textContent='On-device speech recognition is unavailable. Enter the note below.';
+    document.getElementById('typedNote').focus();
+    return;
+  }
+  const rec=new SR(); rec.processLocally=true; rec.lang='en-IN';
   micBtn.textContent='Listening...';
   rec.onresult=async e=>{ micBtn.textContent='Dictate Note'; await postVoice(e.results[0][0].transcript); };
   rec.onerror=()=>{ micBtn.textContent='Dictate Note'; voiceLog.textContent='Dictation failed. Please retry.'; };
@@ -110,7 +114,7 @@ function toggleVoice(){
 }
 async function sendDemoVoice(){ await postVoice('BBPS right 3 transverse 3 left 2, 7mm sessile candidate in cecum, cold snare planned'); }
 async function postVoice(text){
-  voiceLog.textContent='Sending to Gemini 3.8 Flash...';
+  voiceLog.textContent='Extracting measurements on the CHAKRA server…';
   await chakraFeedback.request('Save voice note',`/api/v2/rooms/${code}/voice-note`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({transcript:text})});
 }
 async function endAndReport(){
@@ -119,7 +123,7 @@ async function endAndReport(){
     if (!input.reportValidity()) { repBody.textContent='Complete the clinical measurements.'; return; }
     entry[input.id.slice(8)] = input.valueAsNumber;
   }
-  modalBg.style.display='grid'; hitlChk.checked=false; signBtn.disabled=true;
+  modalBg.style.display='grid'; hitlChk.disabled=true; hitlChk.checked=false; signBtn.disabled=true;
   lastReport=null;
   repBody.textContent='Preparing clinical report…';
   const measurementResponse = await fetch('/api/v2/rooms/'+code+'/measurements', {
@@ -128,7 +132,7 @@ async function endAndReport(){
   const d=await (await chakraFeedback.request('Generate report',`/api/v2/rooms/${code}/end-report`,{method:'POST'})).json();
   if (!d.report) { repBody.textContent=d.detail || 'Report unavailable'; lastReport=null; return; }
   if(timer) clearInterval(timer);
-  lastReport=d.report;
+  lastReport=d.report; hitlChk.checked=false; hitlChk.disabled=false; signBtn.disabled=true;
   const n=lastReport.narrative;
   repBody.replaceChildren(...[
     ['Status',lastReport.status], ['Pathology',lastReport.pathology_status], ['Consent', lastReport.patient_consent?.consent_id || 'Pending'],
@@ -136,20 +140,36 @@ async function endAndReport(){
     ['Discharge (English)',n.patient_discharge_english], ['Discharge (Tamil)',n.patient_discharge_tamil],
     ['Red flags',n.red_flag_precautions_english], ['Evidence',lastReport.evidence_gcs_uri || 'Pending capture']
   ].map(([label,value]) => uiNode('p', label + ': ' + value)));
-  fhirBox.textContent=JSON.stringify(lastReport.abdm_fhir_r4,null,2);
+  fhirBox.textContent=JSON.stringify(lastReport,null,2);
 }
 async function playTts(lang){
   if(!lastReport) return;
-  const txt=lang==='ta'?lastReport.narrative.patient_discharge_tamil:lastReport.narrative.patient_discharge_english;
-  const d=await (await chakraFeedback.request('Prepare audio',`/api/v2/rooms/${code}/tts`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})})).json();
+  const d=await (await chakraFeedback.request('Prepare audio',`/api/v2/rooms/${code}/tts`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang})})).json();
   if(d.audio_b64){ ttsPlayer.src='data:audio/wav;base64,'+d.audio_b64; ttsPlayer.style.display='block'; ttsPlayer.play(); }
   else alert('TTS note: '+(d.error||'unavailable'));
 }
 async function commitBigQuery(){
-  signBtn.textContent='Committing to BigQuery...';
-  const d=await (await chakraFeedback.request('Sign off report',`/api/v2/rooms/${code}/signoff`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hitl_attested:true})})).json();
-  if (!d.report || d.report.status !== 'FINAL') { signBtn.textContent='Retry sign-off'; repBody.textContent=d.detail || 'Sign-off failed'; return; }
-  signBtn.textContent='Signed Off & Logged to BigQuery'; signBtn.disabled=true;
-  fhirBox.textContent=JSON.stringify({status:d.report.status, bigquery:d.bigquery},null,2);
+  if (!lastReport?.draft_digest || !hitlChk.checked || signBtn.disabled) return;
+  signBtn.disabled=true;
+  signBtn.textContent='Saving signed report…';
+  try {
+    const response=await chakraFeedback.request('Sign off report',`/api/v2/rooms/${code}/signoff`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({hitl_attested:true,draft_digest:lastReport.draft_digest})});
+    const result=await response.json();
+    if (!response.ok || result.report?.status !== 'FINAL') throw new Error('Sign-off unavailable');
+    lastReport=result.report;
+    signBtn.textContent='Signed and saved';
+    hitlChk.disabled=true;
+    fhirBox.textContent=JSON.stringify(result.report,null,2);
+  } catch {
+    signBtn.textContent='Retry sign-off';
+    signBtn.disabled=false;
+  }
 }
 if(codeIn.value.length===6) connect();
+
+document.getElementById('saveTypedNote').addEventListener('click', async () => {
+  const field=document.getElementById('typedNote');
+  if (field.value.trim()) { await postVoice(field.value.trim()); field.value=''; }
+});

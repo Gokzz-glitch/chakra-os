@@ -37,6 +37,7 @@ def mock_l4_client(monkeypatch):
             status_code = 200
             def json(self):
                 return {
+                    "model_identity": {"model_id": kwargs["params"]["model_id"], "checkpoint_sha256": "0"*64},
                     "device": "NVIDIA L4 24GB (TensorRT/PyTorch)",
                     "latency_ms": 22.4,
                     "count": 1,
@@ -92,9 +93,10 @@ def test_video_delivery_mechanisms(video_meta):
 
 
 @pytest.mark.parametrize("model_meta", CATALOG_MODELS)
-def test_multi_model_clinical_workflow(model_meta):
+def test_multi_model_clinical_workflow(model_meta, monkeypatch):
     """Verify end-to-end clinical workflow for every catalog model across benchmark videos."""
     m_id = model_meta["id"]
+    monkeypatch.setenv("VISION_MODEL_ID", m_id)
     room = client.post("/api/v2/rooms").json()
     code = room["code"]
 
@@ -137,6 +139,7 @@ def test_multi_model_clinical_workflow(model_meta):
     assert "1234-5678-9012" not in parsed.get("clinical_note", "")
 
     # End procedure & generate preliminary report
+    assert client.post(f"/api/v2/rooms/{code}/patient-consent", json={"aware_of_procedure": True, "consent_data_sharing": True}).is_success
     client.post(f"/api/v2/rooms/{code}/doctor-start")
     assert client.post(f"/api/v2/rooms/{code}/measurements", json={"right":3,"transverse":3,"left":2,"max_mm":6}).status_code == 200
     end_res = client.post(f"/api/v2/rooms/{code}/end-report")
@@ -148,7 +151,7 @@ def test_multi_model_clinical_workflow(model_meta):
     assert blocked_res.status_code == 400
 
     # Attested sign-off -> BigQuery commit
-    sign_res = client.post(f"/api/v2/rooms/{code}/signoff", json={"hitl_attested": True})
+    sign_res = client.post(f"/api/v2/rooms/{code}/signoff", json={"hitl_attested": True, "draft_digest": end_res.json()["report"]["draft_digest"]})
     assert sign_res.status_code == 200
     assert sign_res.json()["report"]["status"] == "FINAL"
     assert sign_res.json()["report"]["pathology_status"] == "PENDING_HISTOPATHOLOGY"

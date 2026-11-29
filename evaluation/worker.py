@@ -12,6 +12,17 @@ MODELS = {
     "pvt_pranet": "models/pvt_pranet_v1/weights.pth",
     "sepnet": "models/sepnet/Weight_of_SEPNet.pth",
 }
+def load_onnx_detector(weights_path: Path, device):
+    ext = Path(weights_path).suffix.lower()
+    if ext not in {".onnx", ".torchscript", ".ts"}:
+        raise ValueError("Unsupported non-AGPL detector format; export weights to .onnx or .torchscript")
+    try:
+        from evaluation.live_worker import _OnnxDetector
+    except ImportError:
+        from live_worker import _OnnxDetector
+    return _OnnxDetector(str(weights_path), device_label=device.type)
+
+
 def run(model_key, weights, video, dest, limit=None):
     from checkpoint_integrity import verify_checkpoint
     verify_checkpoint(model_key, weights)
@@ -25,8 +36,7 @@ def run(model_key, weights, video, dest, limit=None):
         torch.set_num_threads(3)
         cv2.setNumThreads(1)
     if model_key=="yolovit_vit":
-        from ultralytics import YOLO
-        model=YOLO(str(weights))
+        model=load_onnx_detector(Path(weights), device)
         if model.task!="detect": raise ValueError("Unexpected checkpoint task")
     else:
         arch=seg_infer.build_model(model_key,Path(__file__).parent/"vendor"/"binary_seg")

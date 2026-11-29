@@ -1,0 +1,19 @@
+# Live checkpoint identity and evaluation evidence
+
+## Private live detector
+
+Use the repository root as the build context for `evaluation/Live.Dockerfile`. Deploy the worker behind Cloud Run IAM. Configure `VISION_MODEL_ID` and the same independently reviewed 64-character lowercase `VISION_CHECKPOINT_SHA256` in the clinical service and detector. Set `VISION_CHECKPOINT_PATH` on the detector to a readable, authorized local or mounted YOLO detection checkpoint. The pinned worker base supplies the inference runtime. The detector snapshots that file privately, hashes the bytes, checks the expected digest, then loads those same bytes. Set `VISION_DEVICE` to the intended accelerator or to `cpu` for development. Do not infer the digest from an uploaded request. CI fixtures use an artificial digest.
+
+Set `VISION_URL` on the clinical service to the trusted HTTPS worker endpoint. Production requests use the clinical service identity and a Google ID token. If necessary, set `VISION_AUDIENCE` to the worker's configured audience. Grant invocation on that service to the clinical runtime identity. Identity binding trusts the deployed worker and its immutable image. A verified digest identifies the checkpoint; it does not attest clinical accuracy.
+
+The catalog makes a live option available only after `/warmup` returns the expected model and digest. Every `/detect` request specifies that pair, and every response must carry the same pair. Failed matching suppresses inference and records no successful result. On older recordings, missing identity means unknown. Offline segmentation/evaluation models appear in the catalog and cannot be selected as live workers unless explicitly deployed behind a compatible contract. This worker implementation serves YOLO detection checkpoints.
+
+## Cohort evidence
+
+`python evaluation/score_cohort.py` joins the saved receipts to content hashes of originals and reproduces the observed flag counts shown in the admin results page. The 60 clips contain 250,877 original frames and four model passes produce 1,003,508 frame-model evaluations. At the >0.70 threshold, all four models flag at least one frame in each of the 20 negative-labeled and 25 positive-labeled clips. Fifteen clips have other lower-GI annotations. These are source video labels. A flagged segmenter frame requires only one above-threshold pixel. The test set was selected by file size within source groups.
+
+## Blinded review and scoring
+
+1. Generate the digest-only assignment sheet with `python evaluation/score_cohort.py --review-form review.csv`. Give two independent qualified reviewers separate copies and access to original videos identified only by digest. Withhold directory names, masks, overlays, predictions, case labels and the other reviewer's decisions. Each reviewer should view each entire original.
+2. A coordinator combines the two reviews using opaque reviewer IDs and the values `present`, `absent`, or `indeterminate`. Route disagreements to a third independent reader before disclosure. Set `complete_blinded_review` to `yes` only for completed blinded reads. Record study provenance, signed attestations and any deviations in the controlled study record. The scorer validates the spreadsheet structure and cannot verify actual blinding or reviewer qualifications.
+3. Use `python evaluation/score_cohort.py --adjudications review.csv`. The prespecified video-level decision is any flagged frame. The report gives per-model video-level confusion counts, sensitivity, specificity, Wilson intervals and indeterminate exclusions. Interpret intervals as descriptive clip-level intervals; repeated patients, acquisition sites and selection bias can affect them. Frame-by-frame localization, lesion sensitivity, alert episodes per minute, and mask overlap require independent temporal and spatial references. No completed independent clinical reference is supplied in this repository.
