@@ -1,6 +1,7 @@
 """Drive the Dockerized guest report workflow over real HTTP, using fictional text only."""
 import http.cookiejar
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,9 +16,20 @@ def post(path, data=None, form=False):
     body = (urllib.parse.urlencode(data) if form else json.dumps(data)).encode() if data is not None else b""
     request = urllib.request.Request(BASE + path, body, method="POST",
                                      headers={"Origin": BASE, "Content-Type": content_type})
-    with CLIENT.open(request, timeout=10) as response:
-        assert response.status == 200
-        return response.read() if form else json.load(response)
+    # The guest traverses the normal per-client rate gate. Honor its advertised
+    # delay rather than changing the application limit for this boundary test.
+    for attempt in range(2):
+        try:
+            with CLIENT.open(request, timeout=10) as response:
+                assert response.status == 200
+                return response.read() if form else json.load(response)
+        except urllib.error.HTTPError as error:
+            retry = error.headers.get("Retry-After")
+            if attempt or error.code != 429 or retry != "60":
+                raise
+            error.close()
+            print("Waiting for the normal AI endpoint rate window", flush=True)
+            time.sleep(int(retry) + 1)
 
 def login():
     COOKIES.clear()
