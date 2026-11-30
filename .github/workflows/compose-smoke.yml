@@ -23,8 +23,6 @@ jobs:
           curl -fsS -b cookie http://127.0.0.1:8080/ | grep -q 'Try the guest workflow'
           curl -fsS http://127.0.0.1:8080/logo.png | cmp - static/logo.png
           docker compose ps
-      - name: Verify confirmed observations survive in the Dockerized guest report
-        run: python3 tests/check_report_roundtrip_http.py
       - name: Verify the observations are visible in the browser
         env:
           CHAKRA_GUEST_URL: http://127.0.0.1:8080
@@ -41,6 +39,8 @@ jobs:
           name: chakra-reviewer-report
           path: artifacts/*.png
           if-no-files-found: error
+      - name: Verify confirmed observations survive in the Dockerized guest report
+        run: python3 tests/check_report_roundtrip_http.py
       - if: always()
         run: docker compose logs judge; docker compose down
       - name: Record Docker report regression result on this commit
