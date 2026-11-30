@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import json
+import os
 from functools import lru_cache
 from urllib.parse import urlsplit
 
@@ -12,9 +13,9 @@ from google.oauth2 import id_token
 from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 
-AUDIENCE = "/projects/219670109842/locations/asia-south1/services/chakra-os"
-BUCKET = "girpolypposframesrealcolon-chakra-access"
-HOSPITAL = "HOSP-CHENNAI-01"
+AUDIENCE = os.getenv("IAP_AUDIENCE", "")
+BUCKET = os.getenv("IAP_ACCESS_BUCKET", "chakra-reviewer-example-access")
+HOSPITAL = "SIM-LAB-01"
 
 
 @lru_cache(maxsize=1)
@@ -23,6 +24,8 @@ def bucket():
 
 
 def identify(token):
+    if not AUDIENCE:
+        raise ValueError("External identity unavailable in reviewer")
     claims = id_token.verify_token(token, Request(), audience=AUDIENCE,
                                    certs_url="https://www.gstatic.com/iap/verify/public_key")
     if claims.get("iss") != "https://cloud.google.com/iap" or not claims.get("sub") or not claims.get("email"):

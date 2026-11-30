@@ -1,0 +1,26 @@
+name: Docker Compose smoke
+on:
+  push:
+    branches: [wispr-round2-reviewer]
+permissions:
+  contents: read
+jobs:
+  reviewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the exact reviewer commit
+        run: docker compose up --build --wait --wait-timeout 90
+      - name: Verify guest sign-in and local-only mode
+        run: |
+          curl -fsS -D headers http://127.0.0.1:8080/login -o login
+          grep -iq '^x-chakra-mode: isolated-synthetic-guest' headers
+          grep -q 'name="guest_id"' login
+          curl -fsS -c cookie -D sign-in -o /dev/null -H 'Origin: http://127.0.0.1:8080' -d 'guest_id=guest&password=chakra-demo' http://127.0.0.1:8080/login
+          grep -q '^HTTP/1.1 303' sign-in
+          curl -fsS -b cookie http://127.0.0.1:8080/ | grep -q 'Try the guest workflow'
+          curl -fsS http://127.0.0.1:8080/logo.png | cmp - static/logo.png
+          docker compose ps
+      - if: always()
+        run: docker compose logs judge; docker compose down

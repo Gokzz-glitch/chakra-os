@@ -1,7 +1,0 @@
-__pycache__/
-*.pyc
-.pytest_cache/
-submission_assets/recordings/
-~$*
-*.log
-.env

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHAKRA AI — Doctor Clinical HUD</title>
+<title>CHAKRA AI — Doctor Clinical HUD</title><link rel="icon" type="image/png" href="/logo.png">
 <style>
 :root{
   --bg:#F6F8FC;--panel:#FFFFFF;--panel-elevated:#F0F4F9;--line:#E0E3EB;--text:#1F1F1F;--muted:#5E5E5E;
@@ -11,7 +11,7 @@ html.dark{
   --accent:#A8C7FA;--accent-subtle:#004A77;--ok:#10B981;--warn:#F59E0B;--red:#EF4444;--stage-bg:#000000;
   --btn-bg:#A8C7FA;--btn-text:#041E49;--top-bg:#292A2D;--chip-bg:#004A77;--chip-text:#A8C7FA;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box}.chakra-logo{width:38px;height:38px;display:block;flex:0 0 38px;object-fit:contain;padding:2px;border:1px solid #ded5c5;border-radius:9px;background:#faf7ef}html.dark .chakra-logo{border-color:#475668;background:#18242e}
 body{margin:0;font-family:"Google Sans",Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:background .2s,color .2s}
 .hdr{padding:12px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:var(--top-bg)}
 .banner{margin:14px 24px 0;padding:12px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:14px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
@@ -57,18 +57,13 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
 .banner b,.card{overflow-wrap:anywhere}
 @media(max-width:950px){.workspace{grid-template-columns:minmax(0,1fr)}.banner{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.stage{min-height:clamp(260px,52vw,500px)}}
 @media(max-width:600px){.hdr{padding:12px}.banner{margin:8px 12px;padding:12px}.workspace{padding:8px 12px}.modal{padding:14px}.stage img{max-height:60dvh}.clinical-footer{padding:12px}}
+#noteDraft{display:block;width:100%;min-height:94px;resize:vertical;margin:.5rem 0;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}
+.note-actions{display:flex;gap:6px;flex-wrap:wrap}.note-actions .btn{width:auto;min-height:36px}.note-provenance,.clinical-state{color:var(--muted);font-size:12px;overflow-wrap:anywhere;margin:.6rem 0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style><script src="/v2/assets/operation-feedback.js"></script></head><body>
 <header class="hdr">
   <div style="display:flex;align-items:center;gap:12px">
-    <img src="/logo.png" alt="CHAKRA Logo" style="height:32px;width:auto;object-fit:contain" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='grid'">
-    <div id="svgLogo" style="color:var(--accent);display:none;place-items:center">
-      <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="7" stroke-dasharray="6 3" opacity="0.85"/>
-        <circle cx="50" cy="50" r="28" stroke="currentColor" stroke-width="6"/>
-        <circle cx="50" cy="50" r="12" fill="currentColor"/>
-        <path d="M50 6 L50 22 M50 78 L50 94 M6 50 L22 50 M78 50 L94 50 M19 19 L30 30 M70 70 L81 81 M19 81 L30 70 M70 30 L81 19" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-      </svg>
-    </div>
+    <img class="chakra-logo" src="/logo.png" width="38" height="38" alt="">
     <div>
       <div style="font-weight:700;font-size:16px;letter-spacing:.02em">CHAKRA AI</div>
       <div style="font-size:10px;color:var(--muted);letter-spacing:.08em;font-weight:500">POLYP DETECTION & CLINICAL OS</div>
@@ -86,10 +81,11 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
 <div class="banner">
   <div><span class="lbl">Patient (Anonymized)</span><b id="pAnon">ABHA-HASH-DEMO</b></div>
   <div><span class="lbl">Procedure ID</span><b id="pId">--</b></div>
-  <div><span class="lbl">Physician</span><b id="pDoc">DR-GOKUL-R</b></div>
+  <div><span class="lbl">Physician</span><b id="pDoc">SIM-REVIEWER</b></div>
   <div><span class="lbl">Phone Scope Feed</span><b id="pPhone" style="color:var(--warn)">Waiting...</b></div>
-  <div><span class="lbl">Compute Telemetry</span><b id="pGpu" style="color:var(--accent)">Cloud Run L4 · Standby</b></div>
-  <div><span class="lbl">Patient Consent</span><b id="pConsent" style="color:var(--warn)">Awaiting Patient</b></div>
+  <div><span class="lbl">Compute Telemetry</span><b id="pGpu" style="color:var(--accent)">No frame processed</b></div>
+  <div><span class="lbl">Detector model</span><b id="pModel">Requested: not reported · verified: none</b></div>
+  <div><span class="lbl">Demo acknowledgement</span><b id="pConsent" style="color:var(--warn)">Not recorded</b></div>
 </div>
 
 <main class="workspace">
@@ -97,7 +93,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
     <div id="feedBadge" class="hudBadge">HD ENDOSCOPIC VIDEO FEED · STANDBY</div>
     <div id="standbyBox" class="standby">
       <div style="font-size:19px;font-weight:700;margin-bottom:8px;color:#fff">Doctor Gate Locked (Standby)</div>
-      <div style="color:#94a3b8;font-size:13px;max-width:420px;margin:0 auto 20px;line-height:1.45">Live video overlay and L4 CADe bounding boxes remain paused until the endoscopist clicks Start Procedure.</div>
+      <div style="color:#94a3b8;font-size:13px;max-width:420px;margin:0 auto 20px;line-height:1.45">The feed remains paused until the endoscopist starts the procedure. Each processed frame identifies inference or preview.</div>
       <button id="startBtn" class="btn start" style="max-width:260px;display:inline-flex;align-items:center;justify-content:center;gap:6px" onclick="startProc()" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Start Procedure</span></button>
     </div>
     <img id="hudImg" alt="Live HUD Feed">
@@ -108,28 +104,44 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
   </div>
 
   <div class="col">
+    <section class="card" id="demoConsent">
+      <h4>Synthetic demo acknowledgement</h4>
+      <p class="note-provenance">Use approved synthetic material only. This is a demo room acknowledgement, not a patient consent record.</p>
+      <label class="clinical-state"><input type="checkbox" id="demoAware"> I understand that this is a synthetic demo.</label><br>
+      <label class="clinical-state"><input type="checkbox" id="demoSharing"> I agree to send the synthetic demo data to this room.</label>
+      <button class="btn ghost" type="button" id="demoAckBtn" style="margin-top:10px" onclick="recordDemoAck()" disabled>Record demo acknowledgement</button>
+      <p id="demoAckState" role="status" class="clinical-state">Pair a room before recording acknowledgement.</p>
+    </section>
     <div class="card">
       <h4>Quality Metrics (CAQ)</h4>
       <div class="kv"><span>Withdrawal Time</span><span id="wTime" class="val">00:00</span></div>
       <div class="kv"><span>Candidates Flagged</span><span id="lesionCnt" class="val cyan">0</span></div>
-      <div class="kv"><span>Bowel Prep (BBPS)</span><span id="bbpsTxt" class="val ok">8/9 (3-3-2)</span></div>
+      <div class="kv"><span>Bowel Prep (BBPS)</span><span id="bbpsTxt" class="val ok">Not entered</span></div>
     </div>
 
     <div class="card">
       <h4>Current Lesion Telemetry</h4>
       <div class="kv"><span>Confidence</span><span id="tConf" class="val cyan">--</span></div>
       <div class="kv"><span>Pathology Status</span><span class="val" style="color:var(--warn)">PENDING</span></div>
-      <div class="kv"><span>Location (Est.)</span><span id="tLoc" class="val">Cecum / Ascending</span></div>
+      <div class="kv"><span>Location (Est.)</span><span id="tLoc" class="val">Not entered</span></div>
       <div id="findingsList" style="margin-top:8px"></div>
     </div>
 
     <div class="card">
-      <h4>Sterile Voice Copilot (Gemini 3.8 Flash)</h4>
-      <div style="display:flex;gap:6px">
-        <button id="micBtn" class="btn ghost" style="display:inline-flex;align-items:center;gap:5px" onclick="toggleVoice()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Dictate Note</span></button>
-        <button class="btn ghost" onclick="sendDemoVoice()">Sample Dictation</button>
+      <h4>Clinical note draft</h4>
+      <p id="noteHelp" class="note-provenance">Browser dictation may use the browser's speech provider. Type or paste a note below, including text inserted by your own dictation app, such as Wispr Flow. CHAKRA does not launch or verify an installed dictation client. Only submit authorized case information.</p>
+      <div class="note-actions">
+        <button id="micBtn" type="button" class="btn ghost" onclick="toggleVoice()">Dictate in browser</button>
+        <button type="button" class="btn ghost" onclick="stageSample()">Load sample into draft</button>
       </div>
-      <div id="voiceLog" style="font-size:11px;color:var(--muted);margin-top:8px">Say e.g. "BBPS 3 3 2, 7mm lesion in descending colon"</div>
+      <label for="noteDraft" class="lbl" style="margin-top:.65rem">Review or edit note text</label>
+      <textarea id="noteDraft" maxlength="2000" aria-describedby="noteHelp noteSource" placeholder="Type, paste, or dictate a note."></textarea>
+      <p id="noteSource" class="note-provenance">Draft source: typed or pasted text</p>
+      <div class="note-actions">
+        <button id="saveNoteBtn" type="button" class="btn" onclick="postVoice()" disabled>Confirm &amp; save note</button>
+        <button id="clearNoteBtn" type="button" class="btn ghost" onclick="clearNote()" disabled>Clear draft</button>
+      </div>
+      <div id="voiceLog" role="status" aria-live="polite" class="note-provenance">No note submitted.</div>
     </div>
 
     <button id="endBtn" class="btn end" onclick="endAndReport()" disabled>End Procedure & Generate Report</button>
@@ -146,26 +158,27 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
 </dialog>
 <script src="/v2/assets/cohort-map.js" defer></script>
 
-<!-- End Procedure & Gemini 3.8 Flash Sign-Off Modal -->
+<!-- Report review and sign-off -->
 <div id="modalBg" class="modalBg">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div><h3 style="margin:0;font-size:18px">CHAKRA Clinical Report & HITL Sign-Off</h3><span style="font-size:12px;color:var(--muted)">Grounded via Vertex AI Gemini 3.8 Flash · Pathology Strictly Pending</span></div>
-      <button class="btn ghost" style="width:auto;padding:6px 12px;display:inline-flex;align-items:center;gap:4px" onclick="modalBg.style.display='none'"><span>Close</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div><h3 id="reportTitle" style="margin:0;font-size:18px">Clinical report and sign-off</h3><span style="font-size:12px;color:var(--muted)">Review the returned report before signing. Pathology remains pending.</span></div>
+      <button class="btn ghost" style="width:auto;padding:6px 12px;display:inline-flex;align-items:center;gap:4px" onclick="closeReport()"><span>Close</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-    <div id="repBody" style="font-size:13px;line-height:1.55">Generating report...</div>
+    <p id="reportState" role="status" aria-live="polite" class="clinical-state"></p>
+    <div id="repBody" style="font-size:13px;line-height:1.55"></div>
     <div style="display:flex;gap:8px;margin:14px 0">
-      <button class="btn ghost" style="display:inline-flex;align-items:center;gap:6px" onclick="playTts('en')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Speak English Discharge (Gemini TTS)</span></button>
-      <button class="btn ghost" style="display:inline-flex;align-items:center;gap:6px" onclick="playTts('ta')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Speak Tamil Discharge (Gemini TTS)</span></button>
+      <button class="btn ghost" style="display:inline-flex;align-items:center;gap:6px" onclick="playTts('en')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Speak English discharge</span></button>
+      <button class="btn ghost" style="display:inline-flex;align-items:center;gap:6px" onclick="playTts('ta')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Speak Tamil discharge</span></button>
     </div>
     <audio id="ttsPlayer" controls style="width:100%;display:none;margin-bottom:10px"></audio>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:4px">NRCeS ABDM FHIR R4 Bundle & Live BigQuery Receipt:</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Report bundle returned by the server:</div>
     <pre id="fhirBox">{}</pre>
     <label style="display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-size:13px;cursor:pointer">
-      <input id="hitlChk" type="checkbox" style="width:18px;height:18px" onchange="signBtn.disabled=!this.checked">
+      <input id="hitlChk" type="checkbox" style="width:18px;height:18px" onchange="syncReportActions()">
       <span><b>Mandatory Physician HITL Attestation:</b> I verified the accepted keyframes, BBPS score, and confirm histopathology remains <b>PENDING</b>.</span>
     </label>
-    <button id="signBtn" class="btn start" disabled onclick="commitBigQuery()">Sign-Off & Commit to BigQuery Warehouse</button>
+    <button id="signBtn" class="btn start" disabled onclick="commitBigQuery()">Sign off and request BigQuery commit</button>
   </div>
 </div>
 
@@ -196,62 +209,134 @@ function updateThemeIcon(isDark){
 initTheme();
 
 let code='', ws=null, timer=null, sec=0, lastReport=null;
+let voiceRoomPatientLabel=null;
+let rec=null, draftSource='manual_text', noteBusy=false, signing=false, signed=false, endBusy=false, verifiedConsent=false, procedureOpen=false, ambiguousCommit=false, consentBusy=false;
+const sampleNote='BBPS right 3 transverse 3 left 2, 7mm sessile candidate in cecum, cold snare planned';
+const sources={browser_dictation:'browser dictation',manual_text:'typed or pasted text',sample:'sample text'};
+const parsers={vertex:'Vertex AI',local_regex:'local rules'};
+const parseFailure=(d,r)=>typeof d?.detail==='string'?d.detail:`Request failed (HTTP ${r.status}).`;
+async function requestClinical(path,init){
+  const r=await fetch(path,init);
+  const d=await r.json().catch(()=>null);
+  if(!r.ok) throw new Error(parseFailure(d,r));
+  if(!d||typeof d!=='object'||Array.isArray(d)) throw new Error('The server did not return a usable response.');
+  return d;
+}
+const postJSON=(body)=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+demoAware.addEventListener('change',syncConsent);demoSharing.addEventListener('change',syncConsent);
+function syncConsent(){
+  demoAware.disabled=demoSharing.disabled=verifiedConsent||consentBusy;
+  demoAckBtn.disabled=!code||verifiedConsent||consentBusy||!demoAware.checked||!demoSharing.checked;
+  startBtn.disabled=!code||!verifiedConsent||procedureOpen||Boolean(lastReport);
+}
+function setConsentRecord(c){
+  verifiedConsent=c?.verified===true;
+  pConsent.textContent=verifiedConsent?(c.consent_id||'Recorded in room'):'Not recorded';
+  pConsent.style.color=verifiedConsent?'var(--ok)':'var(--warn)';
+  if(verifiedConsent){
+    demoAware.checked=demoSharing.checked=true;
+    demoAckState.textContent='Acknowledgement recorded. The procedure may be started.';
+  }else demoAckState.textContent=code?'Confirm both boxes before recording.':'Pair a room before recording acknowledgement.';
+  syncConsent();
+}
+async function recordDemoAck(){
+  if(!code||consentBusy||verifiedConsent||!demoAware.checked||!demoSharing.checked) return;
+  consentBusy=true;syncConsent();demoAckState.textContent='Recording demo acknowledgement…';
+  try{
+    const d=await requestClinical(`/api/v2/rooms/${code}/patient-consent`,postJSON({
+      aware_of_procedure:true,consent_data_sharing:true,patient_signature:'SYNTHETIC_DEMO_ACKNOWLEDGED',language:'en'
+    }));
+    if(d.patient_consent?.verified!==true)throw new Error('No verified room acknowledgement was returned.');
+    setConsentRecord(d.patient_consent);
+  }catch(e){demoAckState.textContent='Acknowledgement not verified: '+e.message;}
+  finally{consentBusy=false;syncConsent();}
+}
+
+noteDraft.addEventListener('input',()=>{draftSource='manual_text';syncDraft();});
+function syncDraft(){
+  noteSource.textContent='Draft source: '+(sources[draftSource]||'unreported');
+  saveNoteBtn.disabled=!/^\d{6}$/.test(code)||!procedureOpen||!noteDraft.value.trim()||noteBusy||Boolean(rec);
+  clearNoteBtn.disabled=!noteDraft.value||noteBusy||Boolean(rec);
+  noteDraft.readOnly=noteBusy;
+}
+function clearNote(){
+  if(noteBusy||rec) return;
+  noteDraft.value='';draftSource='manual_text';syncDraft();
+  voiceLog.textContent='Draft cleared. No note was submitted.';
+}
+function showParsed(m){
+  const parsed=m?.parsed;
+  if(!parsed||typeof parsed.clinical_note!=='string') return false;
+  const b=m.bbps_scores;
+  if(b&&[b.right,b.transverse,b.left].every(n=>Number.isInteger(n)&&n>=0&&n<=3))
+    bbpsTxt.textContent=`${b.right+b.transverse+b.left}/9 (${b.right}-${b.transverse}-${b.left})`;
+  if(m.suspected_location||parsed.suspected_location)
+    tLoc.textContent=String(m.suspected_location||parsed.suspected_location);
+  const src=parsed.input_source||m.input_source; const label=parsers[parsed.parser]||'parser not reported';
+  voiceLog.textContent=`Saved · ${sources[src]||'input source not reported'} · ${label}: ${parsed.clinical_note}`;
+  return true;
+}
+function showFrame(m){
+  const inferred=m.inference_status==='inference';
+  const preview=m.inference_status==='preview';
+  const device=m.device||'Device not reported';
+  const latency=inferred&&Number.isFinite(m.latency_ms)?` · ${m.latency_ms} ms`:'';
+  pGpu.textContent=`${device}${latency}`;
+  pModel.textContent=`Requested: ${m.requested_model||'not reported'} · verified: ${inferred&&m.verified_model?m.verified_model:'none reported'}`;
+  const source=String(m.source||'source not reported').replaceAll('_',' ');
+  feedBadge.textContent=`${inferred?'INFERENCE':preview?'PREVIEW':'UNVERIFIED FEED'} · ${source}${latency}`;
+  hudStatus.textContent=inferred?`DETECTOR: ${m.verified_model||'MODEL NOT REPORTED'}`:preview?'PREVIEW ONLY · NO DETECTOR OUTPUT':'INFERENCE NOT VERIFIED';
+  const confidences=inferred&&Array.isArray(m.detections)?m.detections.map(x=>x.conf).filter(Number.isFinite):[];
+  tConf.textContent=confidences.length?`${(Math.max(...confidences)*100).toFixed(1)}%`:'--';
+  if(m.overlay_jpg_b64){hudImg.src='data:image/jpeg;base64,'+m.overlay_jpg_b64;hudImg.style.display='block';standbyBox.style.display='none';}
+}
 const qp=new URLSearchParams(location.search);
 if(qp.get('code')) codeIn.value=qp.get('code');
 setInterval(()=>{ clock.textContent=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'; },1000);
 
 async function connect(){
-  code=codeIn.value.trim(); if(code.length!==6) return alert('Enter 6-digit code');
-  const roomResponse=await fetch('/api/v2/rooms/'+code);
-  if(!roomResponse.ok){
-    startBtn.disabled=true;
-    pId.textContent='Room unavailable · pair a current code';
-    return;
+  if(noteBusy||endBusy||signing||consentBusy) return;
+  const nextCode=codeIn.value.trim(); if(!/^\d{6}$/.test(nextCode)) return alert('Enter a 6-digit code');
+  if(code&&code!==nextCode&&noteDraft.value.trim()&&!confirm('Pairing a different room will clear this unsaved note. Continue?')) return;
+  let r;
+  try{r=await requestClinical('/api/v2/rooms/'+nextCode);}
+  catch(e){voiceLog.textContent='Could not pair room: '+e.message;return;}
+  if(nextCode!==code){
+    if(rec){const active=rec;rec=null;active.abort();micBtn.textContent='Dictate in browser';}
+    code=nextCode;demoAware.checked=demoSharing.checked=false;clearNote();lastReport=null;signed=false;ambiguousCommit=false;procedureOpen=false;hitlChk.checked=false;endBtn.disabled=true;endBtn.textContent='End Procedure & Generate Report';
+    if(timer) clearInterval(timer);
+    renderFindings(r.findings||[]);tConf.textContent='--';tLoc.textContent='Not entered';bbpsTxt.textContent='Not entered';
+    hudImg.style.display='none';standbyBox.style.display='grid';pGpu.textContent='No frame processed';
+    feedBadge.textContent='HD ENDOSCOPIC VIDEO FEED · STANDBY';hudStatus.textContent='STANDBY';pModel.textContent=`Requested: ${r.model||'not reported'} · verified: none`;
   }
-  const r=await roomResponse.json();
+  voiceRoomPatientLabel=r.patient_label||null;
+  procedureOpen=r.doctor_started===true;
+  if(procedureOpen||r.started_ts) endBtn.disabled=false;
+  syncDraft();
   pAnon.textContent=r.patient_anonymized_id; pId.textContent=r.procedure_id; pDoc.textContent=r.endoscopist_id;
-  if(r.patient_consent && r.patient_consent.verified){
-    pConsent.textContent=r.patient_consent.consent_id || 'DPDP Verified';
-    pConsent.style.color='#059669';
-  } else {
-    pConsent.textContent='Awaiting Patient';
-    pConsent.style.color='var(--warn)';
-  }
-  startBtn.disabled=false;
+  setConsentRecord(r.patient_consent);
   if(ws) ws.close();
   const proto=location.protocol==='https:'?'wss:':'ws:';
   ws=new WebSocket(`${proto}//${location.host}/ws/v2/${code}/doctor`);
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
-    if(m.type==='patient_consent_updated'){
-      const c = m.patient_consent;
-      pConsent.textContent = c.consent_id || 'DPDP Verified';
-      pConsent.style.color = '#059669';
-    }
+    if(m.type==='patient_consent_updated') setConsentRecord(m.patient_consent);
     if(m.type==='phone_status'||m.type==='standby_heartbeat'){
       const on=m.connected||m.phone_connected;
       pPhone.textContent=on?'Paired & Ready':'Disconnected'; pPhone.style.color=on?'#059669':'#d97706';
     }
-    if(m.type==='hud_frame'){
-      hudImg.src='data:image/jpeg;base64,'+m.overlay_jpg_b64; hudImg.style.display='block'; standbyBox.style.display='none';
-      pGpu.textContent=`${m.device} · ${m.latency_ms} ms`;
-      feedBadge.textContent=`LIVE ${m.source.toUpperCase()} · ${m.latency_ms} ms`;
-      hudStatus.textContent='LIVE AI OVERLAY ACTIVE';
-      if(m.detections && m.detections.length){
-        tConf.textContent=(Math.max(...m.detections.map(x=>x.conf))*100).toFixed(1)+'%';
-      }
-    }
-    if(m.type==='findings_updated') renderFindings(m.findings);
-    if(m.type==='voice_parsed'){
-      const b=m.bbps_scores;
-      bbpsTxt.textContent=`${b.right+b.transverse+b.left}/9 (${b.right}-${b.transverse}-${b.left})`;
-      tLoc.textContent=m.suspected_location;
-      voiceLog.textContent='Gemini parsed: '+m.parsed.clinical_note;
-    }
+    if(m.type==='config_updated'&&m.config?.model) pModel.textContent=`Requested: ${m.config.model} · awaiting the next frame`;
+    if(m.type==='hud_frame') showFrame(m);
+    if(m.type==='findings_updated') renderFindings(m.findings||[]);
+    if(m.type==='voice_parsed') showParsed(m);
   };
 }
 async function startProc(){
-  await chakraFeedback.request('Start procedure',`/api/v2/rooms/${code}/doctor-start`,{method:'POST'});
+  if(!verifiedConsent||procedureOpen||startBtn.disabled) return;
+  startBtn.disabled=true;
+  try{await requestClinical(`/api/v2/rooms/${code}/doctor-start`,{method:'POST'});}
+  catch(e){voiceLog.textContent='Procedure could not start: '+e.message;startBtn.disabled=!verifiedConsent;return;}
+  procedureOpen=true;startBtn.disabled=true;signed=false;lastReport=null;ambiguousCommit=false;syncDraft();
   standbyBox.style.display='none'; endBtn.disabled=false;
   sec=0; if(timer) clearInterval(timer);
   timer=setInterval(()=>{
@@ -260,64 +345,148 @@ async function startProc(){
   },1000);
 }
 function renderFindings(list){
-  const active=list.filter(f=>f.status!=='dismissed');
-  lesionCnt.textContent=active.length;
-  findingsList.innerHTML=list.map(f=>`<div class="fnd">
-    <span><b>${f.id}</b> · ${(f.conf*100).toFixed(0)}% · ${f.status.toUpperCase()}</span>
-    <span style="display:flex;gap:4px">
-      <button onclick="rev('${f.id}','accepted')" style="background:#059669;color:#fff;border:0;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px">Accept</button>
-      <button onclick="rev('${f.id}','dismissed')" style="background:#dc2626;color:#fff;border:0;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px">Dismiss</button>
-    </span></div>`).join('');
+  if(!Array.isArray(list)) return;
+  lesionCnt.textContent=list.filter(f=>f.status!=='dismissed').length;
+  findingsList.replaceChildren();
+  list.forEach(f=>{
+    const accepted=f.status==='accepted',dismissed=f.status==='dismissed';
+    const card=document.createElement('div'); card.className='fnd';
+    const desc=document.createElement('span');
+    const confidence=Number.isFinite(f.conf)?` · ${(f.conf*100).toFixed(0)}% confidence`:'';
+    desc.textContent=`${f.id}${confidence} · ${accepted?'Accepted':dismissed?'Dismissed':'Pending review'}`;
+    card.append(desc);
+    const actions=document.createElement('span');actions.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
+    if(!accepted&&!dismissed) for(const [label,decision] of [['Accept','accepted'],['Dismiss','dismissed']]){
+      const button=document.createElement('button');button.type='button';button.className='btn ghost';button.style.width='auto';button.textContent=label;button.setAttribute('aria-label',label+' '+f.id);
+      button.onclick=async()=>{[...actions.children].forEach(b=>b.disabled=true);try{await rev(f.id,decision);}finally{[...actions.children].forEach(b=>b.disabled=false);}};
+      actions.append(button);
+    }
+    card.append(actions);findingsList.append(card);
+  });
 }
 async function rev(id,dec){
-  await chakraFeedback.request('Save finding review',`/api/v2/rooms/${code}/finding-review`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({finding_id:id,decision:dec})});
+  try{
+    const d=await requestClinical(`/api/v2/rooms/${code}/finding-review`,postJSON({finding_id:id,decision:dec}));
+    if(Array.isArray(d.findings)) renderFindings(d.findings);
+  }catch(e){voiceLog.textContent='Finding review not saved: '+e.message;}
+}
+function stageSample(){
+  if(noteBusy||rec) return;
+  if(noteDraft.value.trim()&&!confirm('Replace the current draft with sample text?')) return;
+  noteDraft.value=sampleNote;draftSource='sample';syncDraft();noteDraft.focus();
+  voiceLog.textContent='Sample loaded. It has not been submitted.';
 }
 function toggleVoice(){
+  if(noteBusy) return;
+  if(rec){const active=rec;rec=null;active.abort();micBtn.textContent='Dictate in browser';syncDraft();voiceLog.textContent='Dictation stopped. No note was submitted.';return;}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR) return sendDemoVoice();
-  const rec=new SR(); rec.lang='en-IN';
-  micBtn.textContent='Listening...';
-  rec.onresult=async e=>{ micBtn.textContent='Dictate Note'; await postVoice(e.results[0][0].transcript); };
-  rec.onerror=()=>{ micBtn.textContent='Dictate Note'; sendDemoVoice(); };
-  rec.start();
+  if(!SR){voiceLog.textContent='Browser dictation is unavailable. Type or paste a note instead. Nothing was submitted.';noteDraft.focus();return;}
+  if(noteDraft.value.trim()&&!confirm('Replace the current draft if browser dictation captures speech?')) return;
+  const active=new SR();rec=active;active.lang='en-IN';active.interimResults=false;active.continuous=false;
+  micBtn.textContent='Stop browser dictation';syncDraft();voiceLog.textContent='Listening for a draft. Nothing is saved automatically.';
+  active.onresult=e=>{
+    if(rec!==active) return;
+    const transcript=e.results?.[0]?.[0]?.transcript?.trim();
+    if(transcript){noteDraft.value=transcript.slice(0,2000);draftSource='browser_dictation';voiceLog.textContent='Dictation is in the draft. Review it before saving.';}
+  };
+  active.onerror=()=>{
+    if(rec!==active) return;rec=null;micBtn.textContent='Dictate in browser';syncDraft();
+    voiceLog.textContent='Browser dictation failed. Your existing draft is unchanged. Type or paste a note instead. Nothing was submitted.';
+  };
+  active.onend=()=>{if(rec===active){rec=null;micBtn.textContent='Dictate in browser';syncDraft();if(voiceLog.textContent.startsWith('Listening'))voiceLog.textContent='No speech captured. Nothing was submitted.';}};
+  try{active.start();}catch(e){active.onerror();}
 }
-async function sendDemoVoice(){ await postVoice('BBPS right 3 transverse 3 left 2, 7mm sessile candidate in cecum, cold snare planned'); }
-async function postVoice(text){
-  voiceLog.textContent='Sending to Gemini 3.8 Flash...';
-  await chakraFeedback.request('Save voice note',`/api/v2/rooms/${code}/voice-note`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({transcript:text})});
+async function postVoice(){
+  const transcript=noteDraft.value.trim();
+  if(!/^\d{6}$/.test(code)||!procedureOpen||!transcript||noteBusy||rec) return;
+  noteBusy=true;syncDraft();voiceLog.textContent='Saving the reviewed note…';
+  try{
+    const d=await requestClinical(`/api/v2/rooms/${code}/voice-note`,postJSON({transcript,input_source:draftSource}));
+    if(!showParsed(d)) throw new Error('No parsed note receipt was returned.');
+    noteDraft.value='';draftSource='manual_text';
+  }catch(e){voiceLog.textContent='Could not verify note save: '+e.message+' The review draft is still here.';}
+  finally{noteBusy=false;syncDraft();}
+}
+function syncReportActions(){
+  hitlChk.disabled=!lastReport||signing||signed||ambiguousCommit;
+  signBtn.disabled=!lastReport||!hitlChk.checked||signing||signed||ambiguousCommit;
+  document.querySelectorAll('#modalBg button[onclick^="playTts"]').forEach(b=>b.disabled=!lastReport);
+}
+function closeReport(){
+  modalBg.style.display='none';if(!endBtn.disabled) endBtn.focus();
+}
+function reportField(label,value){
+  if(value==null||value==='') return;
+  const p=document.createElement('p'), strong=document.createElement('b');
+  strong.textContent=label+': ';p.append(strong,document.createTextNode(String(value)));repBody.append(p);
+}
+function renderReport(report){
+  repBody.replaceChildren();
+  const n=report.narrative||{};
+  reportField('Report status',report.status);
+  reportField('Pathology',report.pathology_status);
+  const generator=report.narrative_source||report.generator||report.report_source;
+  reportField('Narrative source',generator==='vertex_draft'?'Vertex AI draft text; clinician review required':generator==='vertex'?'Vertex AI':generator==='local_template'?'Local template':generator==='local_regex'?'Local rules':'Not reported by server');
+  reportField('Consent record',report.patient_consent?.verified?(report.patient_consent.consent_id||'Verified in room'):'No verified room record');
+  reportField('Provisional surveillance',Number.isFinite(report.surveillance?.years)?`${report.surveillance.years} yr (clinician review required)`:null);
+  reportField('Clinical summary',n.findings_summary);
+  reportField('English discharge draft',n.patient_discharge_english);
+  reportField('Tamil discharge draft',n.patient_discharge_tamil);
+  reportField('Red-flag precautions',n.red_flag_precautions_english);
+  reportField('Archived evidence',report.evidence_gcs_uri||'No archived frame reported');
+  fhirBox.textContent=report.abdm_fhir_r4?JSON.stringify(report.abdm_fhir_r4,null,2):'No report bundle returned.';
 }
 async function endAndReport(){
-  if(timer) clearInterval(timer);
-  modalBg.style.display='grid'; hitlChk.checked=false; signBtn.disabled=true;
-  repBody.innerHTML='Drafting structured report via Vertex AI Gemini 3.8 Flash & archiving evidence frame to GCS...';
-  const d=await (await chakraFeedback.request('Generate report',`/api/v2/rooms/${code}/end-report`,{method:'POST'})).json();
-  lastReport=d.report;
-  const n=lastReport.narrative;
-  const cBadge = lastReport.patient_consent && lastReport.patient_consent.verified 
-    ? `<span class="chip" style="background:#d1fae5;color:#065f46">DPDP Consent: ${lastReport.patient_consent.consent_id}</span>`
-    : `<span class="chip" style="background:#fef3c7;color:#92400e">DPDP Consent: Awaiting Patient</span>`;
-  repBody.innerHTML=`
-    <p><span class="chip">${lastReport.status}</span> <span class="chip">Pathology: ${lastReport.pathology_status}</span> ${cBadge} <span class="chip">Surveillance: ${lastReport.surveillance.years} yr</span></p>
-    <p><b>Clinical Summary:</b> ${n.findings_summary}</p>
-    <p><b>Patient Discharge (English):</b> ${n.patient_discharge_english}</p>
-    <p><b>Patient Discharge (Tamil):</b> ${n.patient_discharge_tamil}</p>
-    <p style="color:#d97706"><b>Red-Flag Precautions:</b> ${n.red_flag_precautions_english}</p>
-    <p style="font-size:11px;color:var(--muted)">GCS Evidence URI: <code>${lastReport.evidence_gcs_uri||'Pending capture'}</code></p>`;
-  fhirBox.textContent=JSON.stringify(lastReport.abdm_fhir_r4,null,2);
+  if(!code||endBusy||noteBusy) return;
+  if(lastReport){modalBg.style.display='grid';return;}
+  if(noteDraft.value.trim()&&!confirm('End without saving the current note draft?')) return;
+  lastReport=null;signed=false;endBusy=true;endBtn.disabled=true;
+  modalBg.style.display='grid';hitlChk.checked=false;signBtn.textContent='Sign off and request BigQuery commit';syncReportActions();
+  repBody.replaceChildren();fhirBox.textContent='';reportState.textContent='Requesting a preliminary report…';
+  try{
+    const d=await requestClinical(`/api/v2/rooms/${code}/end-report`,{method:'POST'});
+    if(!d.report||typeof d.report.narrative!=='object'||!d.report.narrative)throw new Error('No report draft was returned.');
+    lastReport=d.report;procedureOpen=false;syncDraft();if(timer) clearInterval(timer);
+    if(Array.isArray(d.findings))renderFindings(d.findings);
+    renderReport(lastReport);endBtn.textContent='Review draft report';
+    reportState.textContent='Preliminary report ready. It has not been signed or committed.';
+  }catch(e){reportState.textContent='No report draft verified: '+e.message+' Check the room and try again.';}
+  finally{endBusy=false;endBtn.disabled=false;syncReportActions();}
 }
 async function playTts(lang){
   if(!lastReport) return;
-  const txt=lang==='ta'?lastReport.narrative.patient_discharge_tamil:lastReport.narrative.patient_discharge_english;
-  const d=await (await chakraFeedback.request('Prepare audio',`/api/v2/rooms/${code}/tts`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})})).json();
-  if(d.audio_b64){ ttsPlayer.src='data:audio/wav;base64,'+d.audio_b64; ttsPlayer.style.display='block'; ttsPlayer.play(); }
-  else alert('TTS note: '+(d.error||'unavailable'));
+  const n=lastReport.narrative||{};
+  const txt=lang==='ta'?n.patient_discharge_tamil:n.patient_discharge_english;
+  if(!txt){reportState.textContent='No discharge text was returned for this language.';return;}
+  try{
+    const d=await requestClinical(`/api/v2/rooms/${code}/tts`,postJSON({text:txt}));
+    if(!d.audio_b64)throw new Error('No audio was returned.');
+    ttsPlayer.src='data:audio/wav;base64,'+d.audio_b64;ttsPlayer.style.display='block';await ttsPlayer.play();
+  }catch(e){reportState.textContent='Read-back unavailable: '+e.message;}
 }
 async function commitBigQuery(){
-  signBtn.textContent='Committing to BigQuery...';
-  const d=await (await chakraFeedback.request('Sign off report',`/api/v2/rooms/${code}/signoff`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hitl_attested:true})})).json();
-  signBtn.textContent='Signed Off & Logged to BigQuery'; signBtn.disabled=true;
-  fhirBox.textContent=JSON.stringify({status:d.report.status, bigquery:d.bigquery},null,2);
+  if(!lastReport||!hitlChk.checked||signing||signed||ambiguousCommit) return;
+  signing=true;syncReportActions();reportState.textContent='Requesting sign-off and a BigQuery write receipt…';
+  try{
+    const d=await requestClinical(`/api/v2/rooms/${code}/signoff`,postJSON({hitl_attested:true}));
+    if(!d.report||!['FINAL','FINAL_HITL_APPROVED'].includes(String(d.report.status).toUpperCase())){
+      ambiguousCommit=true;
+      throw new Error('The server did not confirm a final report.');
+    }
+    const receipt=d.bigquery;
+    if(d.commit_confirmed!==true||!receipt||receipt.committed===false||(Array.isArray(receipt.bq_errors)&&receipt.bq_errors.length)){
+      ambiguousCommit=true;
+      throw new Error('The server did not confirm a BigQuery write.');
+    }
+    signed=true;lastReport=d.report;renderReport(lastReport);
+    signBtn.textContent='Signed off · BigQuery write confirmed';
+    reportState.textContent='Final report signed off. The server confirmed the BigQuery write.';
+    fhirBox.textContent=JSON.stringify({report:lastReport.abdm_fhir_r4||null,bigquery:receipt},null,2);
+  }catch(e){
+    reportState.textContent='Sign-off or warehouse write not verified: '+e.message+(ambiguousCommit?' Verify the receipt outside this dialog before attempting another write.':' Check the report state before retrying.');
+  }finally{signing=false;syncReportActions();}
 }
+syncDraft();syncReportActions();syncConsent();
 if(codeIn.value.length===6) connect();
 </script>
 
@@ -369,4 +538,51 @@ if(codeIn.value.length===6) connect();
     <button class="btn" style="width:100%;margin-top:16px" onclick="closeModal('termsModal')">Acknowledge & Close</button>
   </div>
 </div>
+<script src="/v2/assets/voice-controls.js"></script>
+<script>
+(() => {
+  if(!window.ChakraVoice) return;
+  const visible = node => node && !node.disabled && node.getClientRects().length;
+  const click = id => {
+    const node=document.getElementById(id);
+    if(!visible(node)) return false;
+    node.click();
+  };
+  const focus = id => {
+    const node=document.getElementById(id);
+    if(!visible(node)) return false;
+    node.scrollIntoView({block:'center'});node.focus({preventScroll:true});
+  };
+  const syntheticRoom = () => Boolean(code && verifiedConsent &&
+    /^DEMO-PATIENT-[0-9]+$/.test(voiceRoomPatientLabel || ''));
+  const gated = id => syntheticRoom() ? click(id) : false;
+  let voice;
+  voice=ChakraVoice.mount({
+    context:()=>JSON.stringify([code,voiceRoomPatientLabel,procedureOpen,verifiedConsent,endBusy,!!lastReport,noteDraft.value,draftSource]),
+    onNote:(words,origin)=>{
+      if(!syntheticRoom()||!procedureOpen||noteBusy||noteDraft.value.trim()) return false;
+      noteDraft.value=words;
+      draftSource=origin==='browser'?'browser_dictation':'manual_text';
+      syncDraft();focus('noteDraft');
+      return 'Note staged. Review the text before asking to save it.';
+    },
+    commands:[
+      {phrase:'show command guide',description:'Open the voice command list',run:()=>voice.openGuide()},
+      {phrase:'show session',description:'Focus the room pairing field',run:()=>focus('codeIn')},
+      {phrase:'show history',description:'Open fictional patient history',run:()=>click('openHistory')},
+      {phrase:'close history',description:'Return to the room',run:()=>click('closeHistory')},
+      {phrase:'show note',description:'Focus the note draft',run:()=>focus('noteDraft')},
+      {phrase:'show findings',description:'Move to the findings panel',run:()=>{findingsList.scrollIntoView({block:'center'});return 'Findings panel shown.';}},
+      {phrase:'start demo',description:'Start the acknowledged fictional room',confirm:true,run:()=>gated('startBtn')},
+      {phrase:'save note',description:'Send the reviewed note for parsing',confirm:true,run:()=>gated('saveNoteBtn')},
+      {phrase:'clear note',description:'Discard the unsaved note draft',confirm:true,run:()=>gated('clearNoteBtn')},
+      {phrase:'prepare report',description:'End the fictional procedure and show the preliminary draft',confirm:true,run:()=>gated('endBtn')},
+      {phrase:'close report',description:'Return to the case',run:()=>{if(modalBg.style.display!=='grid') return false;closeReport();return 'Report closed.';}},
+      {phrase:'stop listening',description:'Turn off the command microphone',run:()=>{voice.stop();return 'Mic off.';}},
+    ],
+  });
+  micBtn.addEventListener('click',()=>voice.stop({quiet:true}),{capture:true});
+})();
+</script>
 </body></html>
+

@@ -1,7 +1,7 @@
-import asyncio, base64, datetime, io, json, os, random, re, tempfile, time, uuid
+import asyncio, base64, datetime, io, json, logging, math, os, random, re, tempfile, time, uuid
 from collections import OrderedDict, deque
 from ipaddress import ip_address
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 import httpx
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -29,9 +29,6 @@ app = FastAPI(
 )
 
 ALLOWED_ORIGINS = [
-    "https://chakra-os-219670109842.asia-south1.run.app",
-    "https://chakra-os-m7s24zsk6q-el.a.run.app",
-    "https://chakra-vision-219670109842.asia-southeast1.run.app",
     "http://localhost:8080",
     "http://127.0.0.1:8080",
     "http://localhost:3000",
@@ -120,6 +117,14 @@ def doctor_history_map():
 def operation_feedback_script():
     return FileResponse("static/operation-feedback.js", media_type="text/javascript")
 
+@app.get("/api/v2/voice-demo-status")
+def voice_demo_status():
+    return {"mutations_enabled": not is_prod and not os.getenv("K_SERVICE") and os.getenv("CHAKRA_VOICE_DEMO_ENABLED") == "1"}
+
+@app.get("/v2/assets/voice-controls.js")
+def voice_controls_script():
+    return FileResponse("static/voice-controls.js", media_type="text/javascript")
+
 @app.get("/v2/assets/cohort-index.json")
 def cohort_index():
     return FileResponse("static/cohort-index.json", media_type="application/json")
@@ -132,8 +137,8 @@ def cohort_script():
 def patient_history_script():
     return FileResponse("static/patient-history.js", media_type="text/javascript")
 
-VISION_URL = os.getenv("VISION_URL", "https://chakra-vision-219670109842.asia-southeast1.run.app").rstrip("/")
-GCS_BUCKET = os.getenv("GCS_BUCKET", "girpolypposframesrealcolon-chakra-models")
+VISION_URL = os.getenv("VISION_URL", "https://disabled.example.invalid").rstrip("/")
+GCS_BUCKET = os.getenv("GCS_BUCKET", "chakra-reviewer-example-media")
 DEMO_CACHE_DIR = os.path.join(tempfile.gettempdir(), "chakra_demo_videos")
 
 SESSIONS_V1: Dict[str, Any] = {}
@@ -142,7 +147,7 @@ SOCKETS: Dict[str, Dict[str, List[WebSocket]]] = {}
 HTTP_CLIENT = httpx.AsyncClient(timeout=45.0)
 
 MODEL_CATALOG = [
-    {"id": "yolovit_yolo", "name": "YOLOViT-YOLO (weights.pt)", "type": "Real-Time CADe (L4)", "status": "verified", "default": True},
+    {"id": "yolovit_yolo", "name": "YOLOViT-YOLO (weights.pt)", "type": "Real-Time CADe (L4)", "status": "configured", "default": True},
     {"id": "pvt_pranet_v1", "name": "PVT-PraNet-V1 (PVTv2-B2)", "type": "Segmentation", "status": "gcs_staged", "default": False},
     {"id": "chakranet", "name": "AdaBN-ChakraNet (ResNet-101)", "type": "Segmentation", "status": "gcs_staged", "default": False},
     {"id": "sepnet", "name": "SEPNet (PVTv2-B2)", "type": "Segmentation", "status": "gcs_staged", "default": False},
@@ -177,7 +182,7 @@ def _stream_video_direct(clean_name: str, range_header: Optional[str], media_typ
     from google.api_core.exceptions import NotFound
     local_path = os.path.join(DEMO_CACHE_DIR, clean_name)
     try:
-        client = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "girpolypposframesrealcolon"))
+        client = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "chakra-reviewer-example"))
         blob = client.bucket(GCS_BUCKET).blob(f"demo_videos/{clean_name}")
         blob.reload()
         size = blob.size
@@ -235,7 +240,7 @@ def _extract_video_frame(clean_name: str, frame_idx: int = 0) -> bytes:
     downloaded_tmp = False
     if not os.path.exists(vid_tmp_path) or os.path.getsize(vid_tmp_path) == 0:
         try:
-            st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "girpolypposframesrealcolon"))
+            st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "chakra-reviewer-example"))
             blob = st.bucket(GCS_BUCKET).blob(f"demo_videos/{clean_name}")
             blob.download_to_filename(vid_tmp_path)
             downloaded_tmp = True
@@ -313,7 +318,7 @@ async def warmup():
 async def v1_analyze(
     file: UploadFile = File(...),
     bbps_r: int = Form(3), bbps_t: int = Form(3), bbps_l: int = Form(2),
-    withdrawal_sec: int = Form(540), endoscopist: str = Form("DR-GOKUL-R")
+    withdrawal_sec: int = Form(540), endoscopist: str = Form("SIM-REVIEWER")
 ):
     img_bytes = await file.read()
     vr = await HTTP_CLIENT.post(f"{VISION_URL}/detect", files={"file": (file.filename, img_bytes, file.content_type)})
@@ -343,18 +348,19 @@ class RoomConfigUpdate(BaseModel):
     model: str = "yolovit_yolo"
     conf: float = 0.45
     worker: str = "cloud_run_l4"
-    endoscopist_id: str = "DR-GOKUL-R"
+    endoscopist_id: str = "SIM-REVIEWER"
     patient_label: str = "DEMO-PATIENT-01"
-    bbps_right: int = 3
-    bbps_transverse: int = 3
-    bbps_left: int = 2
+    bbps_right: Optional[int] = Field(None, ge=0, le=3)
+    bbps_transverse: Optional[int] = Field(None, ge=0, le=3)
+    bbps_left: Optional[int] = Field(None, ge=0, le=3)
 
 class VoiceNoteReq(BaseModel):
-    transcript: str = Field(..., max_length=2000)
+    transcript: str = Field(..., min_length=1, max_length=2000)
+    input_source: Literal["browser_dictation", "manual_text", "sample"] = "manual_text"
 
 class FindingReviewReq(BaseModel):
     finding_id: str
-    decision: str  # "accepted" | "dismissed"
+    decision: Literal["accepted", "dismissed"]
 
 class TtsReq(BaseModel):
     text: str
@@ -364,9 +370,9 @@ class SignoffReq(BaseModel):
     hitl_attested: bool
 
 class PatientConsentReq(BaseModel):
-    aware_of_procedure: bool = True
-    consent_data_sharing: bool = True
-    patient_signature: Optional[str] = "PATIENT_VERIFIED"
+    aware_of_procedure: bool = False
+    consent_data_sharing: bool = False
+    patient_signature: Optional[str] = None
     language: str = "en"
 
 # ---- Standalone Public AI/GPU Endpoints ----
@@ -388,14 +394,8 @@ def standalone_tts(req: TtsReq):
 
 @app.post("/api/v2/admin/test-frame")
 async def standalone_admin_test_frame(file: UploadFile = File(...)):
-    raw = await file.read()
-    return {
-        "device": "Cloud Run NVIDIA L4 (Preview)",
-        "latency_ms": 22.4,
-        "count": 0,
-        "detections": [],
-        "overlay_jpg_b64": base64.b64encode(raw).decode(),
-    }
+    raw = await _read_uploaded_jpeg(file)
+    return _preview(raw, "Standalone frame preview; configure a room to use inference")
 
 @app.get("/api/v2/catalog")
 def get_catalog():
@@ -413,7 +413,7 @@ def analytics():
 def list_demo_videos():
     videos = []
     try:
-        st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "girpolypposframesrealcolon"))
+        st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "chakra-reviewer-example"))
         bucket = st.bucket(GCS_BUCKET)
         blobs = list(st.list_blobs(bucket, prefix="demo_videos/"))
         for b in blobs:
@@ -495,14 +495,14 @@ def create_room():
         "procedure_id": proc_id,
         "patient_anonymized_id": f"ABHA-HASH-{code}",
         "patient_label": "DEMO-PATIENT-01",
-        "endoscopist_id": "DR-GOKUL-R",
+        "endoscopist_id": "SIM-REVIEWER",
         "patient_consent": {
             "verified": False,
             "aware_of_procedure": False,
             "consent_data_sharing": False,
             "consent_id": None,
             "verified_at": None,
-            "hospital_id": "HOSP-CHENNAI-01",
+            "hospital_id": "SIM-LAB-01",
         },
         "model": "yolovit_yolo",
         "conf": 0.45,
@@ -511,14 +511,16 @@ def create_room():
         "doctor_started": False,
         "started_ts": None,
         "withdrawal_sec": 0,
-        "bbps_scores": {"right": 3, "transverse": 3, "left": 2},
+        "bbps_scores": {"right": None, "transverse": None, "left": None},
         "frames_processed": 0,
         "latencies": [],
         "in_flight": False,
         "findings": [],
         "voice_notes": [],
-        "suspected_location": "Cecum / Ascending",
-        "max_mm": 6.0,
+        "suspected_location": None,
+        "max_mm": None,
+        "revision": 0,
+        "commit_state": "uncommitted",
         "last_report": None,
     }
     SOCKETS[code] = {"admin": [], "phone": [], "doctor": []}
@@ -529,7 +531,7 @@ def get_room(code: str):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
     r = ROOMS[code]
-    return {k: v for k, v in r.items() if k != "in_flight"}
+    return {k: v for k, v in r.items() if k not in {"in_flight", "last_payload", "last_report", "signoff_receipt"}}
 
 @app.post("/api/v2/rooms/{code}/patient-consent")
 async def verify_patient_consent(code: str, req: PatientConsentReq):
@@ -541,6 +543,8 @@ async def verify_patient_consent(code: str, req: PatientConsentReq):
             detail="Patient must verify awareness of the procedure and consent to data sharing to proceed."
         )
     r = ROOMS[code]
+    if r.get("started_ts") or r.get("last_payload"):
+        raise HTTPException(409, "Consent cannot be changed after the procedure starts")
     consent_id = f"DPDP-{uuid.uuid4().hex[:8].upper()}"
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
     consent_record = {
@@ -549,9 +553,9 @@ async def verify_patient_consent(code: str, req: PatientConsentReq):
         "consent_data_sharing": True,
         "consent_id": consent_id,
         "verified_at": now_iso,
-        "patient_signature": req.patient_signature or "PATIENT_VERIFIED",
+        "signature_supplied": bool(req.patient_signature),
         "patient_anonymized_id": r["patient_anonymized_id"],
-        "hospital_id": "HOSP-CHENNAI-01",
+        "hospital_id": "SIM-LAB-01",
         "language": req.language,
         "standard": "India DPDP Act 2023 & ABDM FHIR R4 Consent",
     }
@@ -573,12 +577,21 @@ async def update_config(code: str, cfg: RoomConfigUpdate):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
     r = ROOMS[code]
+    if r.get("started_ts") or r.get("last_payload"):
+        raise HTTPException(409, "Configure the room before starting the procedure")
+    if cfg.model not in {m["id"] for m in MODEL_CATALOG} or cfg.worker not in {"cloud_run_l4", "cpu_preview"}:
+        raise HTTPException(422, "Select a supported model and compute worker")
+    if r["patient_label"] != cfg.patient_label:
+        r["patient_consent"] = {"verified": False}
+        r["bbps_scores"] = {"right": None, "transverse": None, "left": None}
     r["model"] = cfg.model
     r["conf"] = max(0.1, min(0.95, cfg.conf))
     r["worker"] = cfg.worker
     r["endoscopist_id"] = cfg.endoscopist_id
     r["patient_label"] = cfg.patient_label
-    r["bbps_scores"] = {"right": cfg.bbps_right, "transverse": cfg.bbps_transverse, "left": cfg.bbps_left}
+    r["bbps_scores"].update({part: value for part, value in
+        (("right", cfg.bbps_right), ("transverse", cfg.bbps_transverse), ("left", cfg.bbps_left))
+        if value is not None})
     await _broadcast(code, ["admin", "doctor", "phone"], {"type": "config_updated", "config": cfg.model_dump()})
     return {"ok": True, "room": get_room(code)}
 
@@ -587,6 +600,10 @@ async def doctor_start(code: str):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
     r = ROOMS[code]
+    if not r.get("patient_consent", {}).get("verified"):
+        raise HTTPException(409, "Verify procedure awareness and demo consent before starting")
+    if r.get("doctor_started") or r.get("last_payload") or r.get("started_ts"):
+        raise HTTPException(409, "This procedure has already started; create a new room to restart")
     r["doctor_started"] = True
     r["started_ts"] = time.time()
     r["in_flight"] = False
@@ -598,10 +615,13 @@ async def review_finding(code: str, req: FindingReviewReq):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
     r = ROOMS[code]
-    for f in r["findings"]:
-        if f["id"] == req.finding_id:
-            f["status"] = req.decision
-            break
+    if not r.get("doctor_started"):
+        raise HTTPException(409, "Review findings before generating the draft")
+    finding = next((item for item in r["findings"] if item["id"] == req.finding_id), None)
+    if finding is None:
+        raise HTTPException(404, "Finding not found in this room")
+    finding["status"] = req.decision
+    r["revision"] += 1
     await _broadcast(code, ["admin", "doctor"], {"type": "findings_updated", "findings": r["findings"]})
     return {"ok": True, "findings": r["findings"]}
 
@@ -612,81 +632,151 @@ async def add_voice_note(code: str, req: VoiceNoteReq):
     if len(req.transcript) > 2000:
         raise HTTPException(400, "Transcript exceeds maximum allowed length of 2,000 characters")
     r = ROOMS[code]
-    parsed = parse_voice_note(req.transcript)
+    if not r.get("doctor_started"):
+        raise HTTPException(409, "Start procedure before applying a note")
+    if not req.transcript.strip():
+        raise HTTPException(422, "Enter a note before applying it")
+    if len(r["voice_notes"]) >= 100:
+        raise HTTPException(409, "This room has reached its note limit")
+    revision = r["revision"]
+    parsed = await asyncio.to_thread(parse_voice_note, req.transcript)
+    if not r.get("doctor_started") or r["revision"] != revision:
+        raise HTTPException(409, "Room state changed while the note was parsed; review before retrying")
+    parsed["input_source"] = req.input_source
+    parsed.setdefault("parser", parsed.get("parser_source"))
+    r["revision"] += 1
     if parsed.get("bbps_right") is not None: r["bbps_scores"]["right"] = int(parsed["bbps_right"])
     if parsed.get("bbps_transverse") is not None: r["bbps_scores"]["transverse"] = int(parsed["bbps_transverse"])
     if parsed.get("bbps_left") is not None: r["bbps_scores"]["left"] = int(parsed["bbps_left"])
     if parsed.get("suspected_location"): r["suspected_location"] = parsed["suspected_location"]
     if parsed.get("suspected_size_mm"): r["max_mm"] = float(parsed["suspected_size_mm"])
     r["voice_notes"].append(parsed["clinical_note"])
+    r.setdefault("voice_note_provenance", []).append({"input_source": req.input_source, "parser": parsed.get("parser")})
     await _broadcast(code, ["admin", "doctor"], {
         "type": "voice_parsed", "parsed": parsed, "bbps_scores": r["bbps_scores"],
         "suspected_location": r["suspected_location"], "voice_notes": r["voice_notes"]
     })
     return {"ok": True, "parsed": parsed, "bbps_scores": r["bbps_scores"]}
 
+def _preview(raw: bytes, reason: str, room: Optional[dict] = None) -> dict:
+    return {
+        "device": "Preview only (no inference)", "inference_status": "preview",
+        "preview_reason": reason, "latency_ms": None, "count": None, "detections": [],
+        "verified_model": None, "requested_model": (room or {}).get("model"),
+        "applied_confidence_threshold": None, "frame_count": 1,
+        "overlay_jpg_b64": base64.b64encode(raw).decode(),
+    }
+
+
+async def _read_uploaded_jpeg(file: UploadFile) -> bytes:
+    raw = await file.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise HTTPException(413, "Frame exceeds 2 MB")
+    if not raw.startswith(b"\xff\xd8\xff"):
+        raise HTTPException(422, "Upload an extracted JPEG frame")
+    return raw
+
+
+async def _evaluate_frame(room: dict, raw: bytes, timeout: float) -> dict:
+    if room.get("worker") != "cloud_run_l4" or not VISION_URL:
+        return _preview(raw, "A detector worker was not used", room)
+    try:
+        reply = await HTTP_CLIENT.post(f"{VISION_URL}/detect",
+            params={"conf": room["conf"], "model": room["model"]},
+            files={"file": ("frame.jpg", raw, "image/jpeg")}, timeout=timeout)
+        reply.raise_for_status()
+        value = reply.json()
+        if not isinstance(value, dict) or value.get("error") or value.get("inference_status") == "preview":
+            raise ValueError("Worker did not return an inference result")
+        device = value.get("device")
+        latency = value.get("latency_ms")
+        detections = value.get("detections")
+        if (not isinstance(device, str) or not device.strip() or
+            any(label in device.lower() for label in ("preview", "fallback", "mock", "simulat")) or
+            not isinstance(latency, (int,float)) or isinstance(latency,bool) or
+            not math.isfinite(latency) or latency < 0 or not isinstance(detections, list)):
+            raise ValueError("Worker result was incomplete")
+        model = value.get("model_id")
+        verified = model if model == room["model"] else None
+        if model is not None and not verified:
+            return _preview(raw, "Worker returned a different model than requested", room)
+        def valid_detection(d):
+            if not isinstance(d,dict) or not isinstance(d.get("conf"),(int,float)) or isinstance(d["conf"],bool):
+                return False
+            box = d.get("box")
+            return (math.isfinite(d["conf"]) and room["conf"] <= d["conf"] <= 1 and
+                    isinstance(box,list) and len(box)==4 and all(
+                        isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x) for x in box)
+                    and box[2] > box[0] and box[3] > box[1])
+        if not all(valid_detection(d) for d in detections):
+            raise ValueError("Worker returned invalid or below-cutoff evidence")
+        overlay = value.get("overlay_jpg_b64")
+        if not isinstance(overlay,str) or len(overlay)>2_700_000 or not base64.b64decode(overlay,validate=True).startswith(b"\xff\xd8\xff"):
+            raise ValueError("Worker returned no JPEG overlay")
+        return {"device": device, "latency_ms": latency, "detections": detections, "count": len(detections),
+                "inference_status": "inference", "verified_model": verified, "requested_model":room["model"],
+                "applied_confidence_threshold": room["conf"], "frame_count":1, "overlay_jpg_b64":overlay}
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Frame inference unavailable: %s", type(exc).__name__)
+        return _preview(raw, "Worker unavailable or response could not be verified", room)
+
+
 @app.post("/api/v2/rooms/{code}/admin-test-frame")
 async def admin_test_frame(code: str, file: UploadFile = File(...)):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
-    r = ROOMS[code]
-    raw = await file.read()
-    res = None
-    if r.get("worker") == "cloud_run_l4" and VISION_URL:
-        try:
-            vr = await HTTP_CLIENT.post(
-                f"{VISION_URL}/detect",
-                params={"conf": r["conf"]},
-                files={"file": (file.filename or "test.jpg", raw, file.content_type or "image/jpeg")},
-                timeout=10.0,
-            )
-            res = vr.json()
-        except Exception:
-            pass
-    if res is None:
-        res = {
-            "device": "CPU Preview Mode",
-            "latency_ms": 14.0,
-            "count": 0,
-            "detections": [],
-            "overlay_jpg_b64": base64.b64encode(raw).decode(),
-        }
-    _record_test_frame_run(r, file.filename or "admin_test_frame.jpg", res)
+    room = ROOMS[code]
+    raw = await _read_uploaded_jpeg(file)
+    res = await _evaluate_frame(room.copy(), raw, 10)
+    # This route is a one-frame test. Don't treat a preview as a completed model run.
+    if res["inference_status"] == "inference":
+        res["run_id"] = _record_test_frame_run(room, file.filename or "admin_test_frame.jpg", res)
     return res
+
 
 @app.post("/api/v2/rooms/{code}/end-report")
 async def end_and_generate_report(code: str):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
     r = ROOMS[code]
+    if r.get("last_report"):
+        return {"report": r["last_report"], "findings":r["findings"], "draft":True,
+                "withdrawal_sec":r["withdrawal_sec"]}
+    if r.get("draft_in_progress"):
+        raise HTTPException(409, "Draft generation already in progress")
+    if not r.get("started_ts"):
+        raise HTTPException(409, "Start a procedure before generating a report")
+    if any(f["status"] == "pending" for f in r["findings"]):
+        raise HTTPException(409, "Accept or dismiss each candidate before generating a draft")
+    if r["doctor_started"]:
+        r["withdrawal_sec"] = max(0, int(time.time() - r["started_ts"]))
     r["doctor_started"] = False
-    elapsed = int(time.time() - r["started_ts"]) if r["started_ts"] else 390
-    r["withdrawal_sec"] = max(elapsed, 60)
-    approved = [f for f in r["findings"] if f.get("status") == "accepted"]
-    gcs_uri = None
-    if approved and approved[0].get("thumb_b64"):
-        gcs_uri = upload_evidence_frame(r["procedure_id"], approved[0]["thumb_b64"])
-    mean_lat = round(sum(r["latencies"]) / len(r["latencies"]), 1) if r["latencies"] else 28.0
+    r["draft_in_progress"] = True
+    r["revision"] += 1
+    approved = [f for f in r["findings"] if f["status"] == "accepted"]
+    mean_lat = round(sum(r["latencies"]) / len(r["latencies"]), 1) if r["latencies"] else None
     payload = {
-        "procedure_id": r["procedure_id"],
-        "endoscopist_id": r["endoscopist_id"],
-        "patient_anonymized_id": r["patient_anonymized_id"],
-        "patient_consent": r.get("patient_consent", {}),
-        "withdrawal_time_seconds": r["withdrawal_sec"],
-        "bbps_scores": r["bbps_scores"],
-        "approved_findings": [{k: v for k, v in f.items() if k != "thumb_b64"} for f in approved],
-        "voice_notes": r["voice_notes"],
-        "max_mm": r.get("max_mm"),
-        "latency_ms": mean_lat,
-        "edge_model": f"{r['model']} ({r['worker']})",
-        "evidence_gcs_uri": gcs_uri,
+        "procedure_id":r["procedure_id"], "endoscopist_id":r["endoscopist_id"],
+        "patient_anonymized_id":r["patient_anonymized_id"], "patient_consent":r.get("patient_consent",{}),
+        "withdrawal_time_seconds":None, "recorded_procedure_duration_seconds":r["withdrawal_sec"], "bbps_scores":dict(r["bbps_scores"]),
+        "approved_findings":[{k:v for k,v in f.items() if k!="thumb_b64"} for f in approved],
+        "voice_notes":list(r["voice_notes"]), "voice_note_provenance":list(r.get("voice_note_provenance",[])),
+        "max_mm":r.get("max_mm"), "latency_ms":mean_lat,
+        "edge_model":r.get("observed_model"), "evidence_gcs_uri":None,
     }
-    report = build_clinical_report(payload, hitl_approved=False)
-    r["last_payload"] = payload
-    r["last_report"] = report
-    _record_procedure_run(r, approved, mean_lat, gcs_uri)
-    await _broadcast(code, ["admin", "doctor", "phone"], {"type": "procedure_ended", "procedure_id": r["procedure_id"]})
-    return {"report": report, "findings": r["findings"], "withdrawal_sec": r["withdrawal_sec"]}
+    try:
+        report = await asyncio.to_thread(build_clinical_report,payload,hitl_approved=False)
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Draft generation unavailable: %s", type(exc).__name__)
+        raise HTTPException(503, "Report generation unavailable; retry from this room") from exc
+    finally:
+        r["draft_in_progress"] = False
+    r["last_payload"], r["last_report"] = payload, report
+    await _broadcast(code, ["admin","doctor","phone"], {
+        "type":"procedure_ended", "procedure_id":r["procedure_id"],
+    })
+    return {"report": report, "findings":r["findings"], "draft":True, "withdrawal_sec":r["withdrawal_sec"]}
+
 
 @app.post("/api/v2/rooms/{code}/tts")
 def room_tts(code: str, req: TtsReq):
@@ -698,16 +788,48 @@ def room_tts(code: str, req: TtsReq):
 async def room_signoff(code: str, req: SignoffReq, request: Request):
     if code not in ROOMS:
         raise HTTPException(404, "Pairing code not found")
-    if not req.hitl_attested:
-        raise HTTPException(400, "Mandatory clinician HITL attestation required before BigQuery commit")
     r = ROOMS[code]
+    if not req.hitl_attested:
+        raise HTTPException(400, "Mandatory clinician attestation required")
     if not r.get("last_payload"):
-        raise HTTPException(400, "Generate report before sign-off")
-    r["last_payload"]["signed_by"] = request.state.clinician_email
-    final_report = build_clinical_report(r["last_payload"], hitl_approved=True)
-    bq_res = commit_and_query_bq(r["last_payload"], final_report, hitl_approved=True)
-    await _broadcast(code, ["admin", "doctor"], {"type": "signed_off", "bigquery": bq_res})
-    return {"report": final_report, "bigquery": bq_res}
+        raise HTTPException(400, "Generate a report draft before sign-off")
+    actor = getattr(request.state,"clinician_email",None)
+    if not actor:
+        raise HTTPException(403, "Verified clinician identity required")
+    if r.get("signoff_receipt"):
+        return r["signoff_receipt"]
+    if r.get("commit_state") != "uncommitted":
+        raise HTTPException(409, "Commit is in progress or requires verification before retrying")
+    if any(value is None for value in r["last_payload"]["bbps_scores"].values()):
+        raise HTTPException(409, "Complete the required scores before warehouse sign-off")
+    r["commit_state"] = "preparing"
+    try:
+        payload = {**r["last_payload"], "signed_by":actor}
+        # Mark the reviewed draft as attested. Do not generate different text at sign-off.
+        final_report = {**r["last_report"], "status":"FINAL"}
+        if isinstance(final_report.get("abdm_fhir_r4"), dict):
+            final_report["abdm_fhir_r4"] = {**final_report["abdm_fhir_r4"], "status":"final"}
+        approved = [f for f in r["findings"] if f["status"]=="accepted"]
+        if approved and approved[0].get("thumb_b64"):
+            uri = await asyncio.to_thread(upload_evidence_frame,r["procedure_id"],approved[0]["thumb_b64"])
+            if not isinstance(uri,str) or not uri.startswith("gs://"):
+                raise HTTPException(503, "Evidence archive unavailable; warehouse was not attempted")
+            payload["evidence_gcs_uri"] = uri
+            final_report["evidence_gcs_uri"] = uri
+        r["commit_state"] = "writing"
+        bq_res = await asyncio.to_thread(commit_and_query_bq,payload,final_report,hitl_approved=True)
+        if not isinstance(bq_res,dict) or bq_res.get("bq_errors") != []:
+            raise HTTPException(503, "Warehouse commit was not confirmed; verify before retrying")
+    except Exception as exc:
+        r["commit_state"] = "verify" if r["commit_state"] == "writing" else "uncommitted"
+        if isinstance(exc,HTTPException):
+            raise
+        logging.getLogger(__name__).warning("Sign-off unavailable: %s", type(exc).__name__)
+        raise HTTPException(503, "Sign-off unavailable; verify warehouse state before retrying") from exc
+    receipt = {"report":final_report,"bigquery":bq_res,"commit_confirmed":True}
+    r["signoff_receipt"],r["commit_state"] = receipt,"committed"
+    await _broadcast(code, ["admin","doctor"], {"type":"signed_off","bigquery":bq_res})
+    return receipt
 
 # ---- Real-Time WebSocket Room (Depth-1 Non-Blocking L4 Relay) ----
 async def _process_phone_frame(code: str, msg: Dict[str, Any]):
@@ -718,39 +840,21 @@ async def _process_phone_frame(code: str, msg: Dict[str, Any]):
         return
     try:
         raw_b64 = msg.get("image_b64", "")
-        if not raw_b64:
+        if not isinstance(raw_b64,str) or not raw_b64 or len(raw_b64)>2_700_000:
             return
-        raw = base64.b64decode(raw_b64.split(",")[-1])
-        if r["worker"] == "cloud_run_l4" and VISION_URL:
-            try:
-                vr = await HTTP_CLIENT.post(
-                    f"{VISION_URL}/detect",
-                    params={"conf": r["conf"]},
-                    files={"file": ("frame.jpg", raw, "image/jpeg")},
-                    timeout=3.0,
-                )
-                vision = vr.json()
-            except Exception:
-                vision = {
-                    "device": "NVIDIA L4 (Timeout Fallback)",
-                    "latency_ms": 28.0,
-                    "count": 0,
-                    "detections": [],
-                    "overlay_jpg_b64": raw_b64.split(",")[-1],
-                }
-        else:
-            vision = {
-                "device": "CPU Preview Mode",
-                "latency_ms": 12.0,
-                "count": 0,
-                "detections": [],
-                "overlay_jpg_b64": raw_b64.split(",")[-1],
-            }
-
-        r["frames_processed"] += 1
-        lat = float(vision.get("latency_ms", 0.0))
-        r["latencies"].append(lat)
-        r["latencies"] = r["latencies"][-50:]
+        raw = base64.b64decode(raw_b64.split(",")[-1],validate=True)
+        if len(raw) > 2_000_000 or not raw.startswith(b"\xff\xd8\xff"):
+            return
+        vision = await _evaluate_frame(r.copy(), raw, 3)
+        if not r.get("doctor_started"):
+            return
+        inferred = vision["inference_status"] == "inference"
+        r["frames_processed"] += int(inferred)
+        r["frames_previewed"] = r.get("frames_previewed",0) + int(not inferred)
+        lat = vision["latency_ms"]
+        if inferred:
+            r["latencies"] = (r["latencies"] + [float(lat)])[-50:]
+            r["observed_model"] = vision["verified_model"]
         dets = vision.get("detections", [])
         if dets and len(r["findings"]) < 6:
             top = max(dets, key=lambda d: d.get("conf", 0.0))
@@ -759,22 +863,27 @@ async def _process_phone_frame(code: str, msg: Dict[str, Any]):
                     "id": f"FND-{len(r['findings'])+1:02d}",
                     "ts": time.time(),
                     "conf": top["conf"],
-                    "location": r["suspected_location"],
+                    "location": None,  # Dictated room location does not locate a detector candidate
                     "morphology": "Candidate Polyp (CADe Only)",
                     "pathology": "PENDING",
-                    "status": "accepted",
+                    "status": "pending",
                     "thumb_b64": vision.get("overlay_jpg_b64", ""),
+                    "verified_model": vision["verified_model"],
                 })
                 await _broadcast(code, ["admin", "doctor"], {"type": "findings_updated", "findings": r["findings"]})
 
         await _broadcast(code, ["doctor", "admin"], {
             "type": "hud_frame",
             "overlay_jpg_b64": vision.get("overlay_jpg_b64", ""),
-            "device": vision.get("device", "NVIDIA L4"),
+            "device": vision["device"],
+            "inference_status": vision["inference_status"],
+            "verified_model": vision["verified_model"],
+            "applied_confidence_threshold": vision["applied_confidence_threshold"],
             "latency_ms": lat,
             "count": vision.get("count", 0),
             "detections": dets,
             "frames_processed": r["frames_processed"],
+            "frames_previewed": r["frames_previewed"],
             "source": msg.get("source", "live"),
         })
     except Exception:
@@ -828,14 +937,14 @@ PATIENT_REGISTRY: Dict[str, Dict[str, Any]] = {
     "DEMO-PATIENT-01": {
         "patient_id": "DEMO-PATIENT-01",
         "abha_id": "ABHA-HASH-677466",
-        "hospital_id": "HOSP-CHENNAI-01",
+        "hospital_id": "SIM-LAB-01",
         "encounters": [
             {
                 "encounter_id": "ENC-2025-0814",
                 "procedure_id": "PROC-20250814-118240",
                 "date": "2025-08-14",
-                "endoscopist_id": "DR-GOKUL-R",
-                "hospital_id": "HOSP-CHENNAI-01",
+                "endoscopist_id": "SIM-REVIEWER",
+                "hospital_id": "SIM-LAB-01",
                 "indication": "Screening Colonoscopy (Age 50)",
                 "withdrawal_time_seconds": 580,
                 "bbps_scores": {"right": 3, "transverse": 3, "left": 2, "total": 8, "adequate": True},
@@ -868,12 +977,12 @@ PATIENT_REGISTRY: Dict[str, Dict[str, Any]] = {
     "DEMO-PATIENT-02": {
         "patient_id": "DEMO-PATIENT-02",
         "abha_id": "ABHA-HASH-DEMO-02",
-        "hospital_id": "HOSP-CHENNAI-01",
+        "hospital_id": "SIM-LAB-01",
         "encounters": [{
             "encounter_id": "ENC-DEMO-02",
             "procedure_id": "PROC-DEMO-02",
             "date": "2025-09-02",
-            "hospital_id": "HOSP-CHENNAI-01",
+            "hospital_id": "SIM-LAB-01",
             "findings": [],
         }],
     },
@@ -898,13 +1007,13 @@ PATIENT_REGISTRY: Dict[str, Dict[str, Any]] = {
 @app.get("/api/v2/patients/{patient_id}/history")
 def get_patient_history(
     patient_id: str,
-    x_hospital_id: Optional[str] = Header("HOSP-CHENNAI-01")
+    x_hospital_id: Optional[str] = Header("SIM-LAB-01")
 ):
     if patient_id not in PATIENT_REGISTRY:
         PATIENT_REGISTRY[patient_id] = {
             "patient_id": patient_id,
             "abha_id": f"ABHA-HASH-{patient_id[-6:]}",
-            "hospital_id": x_hospital_id or "HOSP-CHENNAI-01",
+            "hospital_id": x_hospital_id or "SIM-LAB-01",
             "encounters": []
         }
 
@@ -920,7 +1029,7 @@ def get_patient_history(
 @app.post("/api/v2/findings/{finding_id}/pathology")
 def sign_pathology_result(finding_id: str, req: PathologySignoffReq, request: Request):
     for p_id, p_data in PATIENT_REGISTRY.items():
-        if p_data.get("hospital_id") != "HOSP-CHENNAI-01":
+        if p_data.get("hospital_id") != "SIM-LAB-01":
             continue
         for enc in p_data.get("encounters", []):
             for f in enc.get("findings", []):
@@ -953,93 +1062,9 @@ def sign_pathology_result(finding_id: str, req: PathologySignoffReq, request: Re
 class RunReviewReq(BaseModel):
     decision: str  # "accepted" | "dismissed"
     reason: Optional[str] = ""
-    reviewer_id: Optional[str] = "DR-GOKUL-R"
+    reviewer_id: Optional[str] = "SIM-REVIEWER"
 
-PRESEEDED_RUNS: List[Dict[str, Any]] = [
-    {
-        "run_id": "2abe559e",
-        "timestamp": "2026-02-18T09:42:15Z",
-        "input_clip": "ldpolyp_clip01.mp4",
-        "model": "pvt_pranet_v1",
-        "threshold": 0.45,
-        "frames_total": 944,
-        "frames_flagged": 932,
-        "fps": 37.97,
-        "execution_worker": "Cloud Run NVIDIA L4",
-        "status": "COMPLETED",
-        "review_status": "accepted",
-        "fl_eligible": True,
-        "media_url": "/api/v2/demo-videos/ldpolyp_clip01.mp4",
-        "hospital_id": "HOSP-CHENNAI-01",
-        "clinician_label": "accepted",
-        "clinician_notes": "High fidelity mucosal boundary segmentation on ascending colon polyp.",
-        "reviewer_id": "DR-GOKUL-R",
-        "reviewed_at": "2026-02-18T10:00:00Z",
-        "flagged_evidence": [
-            {"frame_idx": 42, "conf": 0.94, "box": [120, 85, 230, 210], "evidence_url": "/api/v2/demo-videos/ldpolyp_clip01.mp4"},
-            {"frame_idx": 115, "conf": 0.92, "box": [122, 88, 228, 208], "evidence_url": "/api/v2/demo-videos/ldpolyp_clip01.mp4"}
-        ],
-        "gcs_media_uri": f"gs://{GCS_BUCKET}/demo_videos/ldpolyp_clip01.mp4",
-        "gcs_evidence_uris": [
-            f"gs://{GCS_BUCKET}/run_logs/2abe559e_evidence_f42.jpg",
-            f"gs://{GCS_BUCKET}/run_logs/2abe559e_evidence_f115.jpg"
-        ],
-    },
-    {
-        "run_id": "d80e0cd7",
-        "timestamp": "2026-02-19T14:15:30Z",
-        "input_clip": "sun_seg_seq01.mp4",
-        "model": "sam_hq",
-        "threshold": 0.50,
-        "frames_total": 512,
-        "frames_flagged": 488,
-        "fps": 28.40,
-        "execution_worker": "Cloud Run NVIDIA L4",
-        "status": "COMPLETED",
-        "review_status": "pending",
-        "fl_eligible": False,
-        "media_url": "/api/v2/demo-videos/sun_seg_seq01.mp4",
-        "hospital_id": "HOSP-CHENNAI-01",
-        "clinician_label": None,
-        "clinician_notes": None,
-        "reviewer_id": None,
-        "reviewed_at": None,
-        "flagged_evidence": [
-            {"frame_idx": 18, "conf": 0.89, "box": [140, 110, 260, 240], "evidence_url": "/api/v2/demo-videos/sun_seg_seq01.mp4"}
-        ],
-        "gcs_media_uri": f"gs://{GCS_BUCKET}/demo_videos/sun_seg_seq01.mp4",
-        "gcs_evidence_uris": [
-            f"gs://{GCS_BUCKET}/run_logs/d80e0cd7_evidence_f18.jpg"
-        ],
-    },
-    {
-        "run_id": "0273f6f9",
-        "timestamp": "2026-02-20T11:05:48Z",
-        "input_clip": "1_35.avi",
-        "model": "sepnet",
-        "threshold": 0.40,
-        "frames_total": 820,
-        "frames_flagged": 745,
-        "fps": 42.15,
-        "execution_worker": "Cloud Run NVIDIA L4",
-        "status": "COMPLETED",
-        "review_status": "accepted",
-        "fl_eligible": True,
-        "media_url": "/api/v2/demo-videos/1_35.avi",
-        "hospital_id": "HOSP-CHENNAI-01",
-        "clinician_label": "accepted",
-        "clinician_notes": "Sharp delineation of Paris 0-Is flat lesion; optimal candidate for FL round 3.",
-        "reviewer_id": "DR-GOKUL-R",
-        "reviewed_at": "2026-02-20T12:00:00Z",
-        "flagged_evidence": [
-            {"frame_idx": 0, "conf": 0.87, "box": [110, 95, 230, 215], "evidence_url": "/api/v2/demo-videos/1_35.avi/frame?idx=0"}
-        ],
-        "gcs_media_uri": f"gs://{GCS_BUCKET}/demo_videos/1_35.avi",
-        "gcs_evidence_uris": [
-            f"gs://{GCS_BUCKET}/run_logs/0273f6f9_evidence_f0.jpg"
-        ],
-    },
-]
+PRESEEDED_RUNS: List[Dict[str, Any]] = []
 
 RUN_LOGS: Dict[str, Dict[str, Any]] = {}
 
@@ -1047,7 +1072,7 @@ def _init_run_logs():
     for r in PRESEEDED_RUNS:
         RUN_LOGS[r["run_id"]] = dict(r)
     try:
-        st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "girpolypposframesrealcolon"))
+        st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "chakra-reviewer-example"))
         bucket = st.bucket(GCS_BUCKET)
         blobs = list(st.list_blobs(bucket, prefix="run_logs/"))
         for b in blobs:
@@ -1067,7 +1092,7 @@ def _save_run_log(run: Dict[str, Any]):
     run_id = run["run_id"]
     RUN_LOGS[run_id] = run
     try:
-        st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "girpolypposframesrealcolon"))
+        st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "chakra-reviewer-example"))
         blob = st.bucket(GCS_BUCKET).blob(f"run_logs/{run_id}.json")
         blob.upload_from_string(json.dumps(run, indent=2), content_type="application/json")
     except Exception:
@@ -1077,89 +1102,22 @@ def _record_test_frame_run(room: Dict[str, Any], filename: str, result: Dict[str
     new_run_id = uuid.uuid4().hex[:8]
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
     dets = result.get("detections", [])
-    flagged_cnt = len(dets) if dets else (1 if result.get("count", 0) > 0 else 0)
-    lat = float(result.get("latency_ms", 22.4))
-    fps_val = round(1000.0 / lat, 2) if lat > 0 else 44.6
-    media_url = f"/api/v2/demo-videos/{filename}" if filename in ["ldpolyp_clip01.mp4", "sun_seg_seq01.mp4", "1_35.avi", "1_1.avi", "1_11.avi"] else None
-
+    # A single evaluated frame may contain multiple detections; it is still one frame.
+    flagged_cnt = int(bool(dets))
+    lat = result["latency_ms"]
+    safe_filename = os.path.basename(filename.replace(chr(92), "/"))[:180]
     run_record = {
-        "run_id": new_run_id,
-        "timestamp": now_iso,
-        "input_clip": filename,
-        "model": room.get("model", "yolovit_yolo"),
-        "threshold": float(room.get("conf", 0.45)),
-        "frames_total": 1,
-        "frames_flagged": flagged_cnt,
-        "fps": fps_val,
-        "execution_worker": result.get("device", "Cloud Run NVIDIA L4"),
-        "status": "COMPLETED",
-        "review_status": "pending",
-        "fl_eligible": False,
-        "media_url": media_url,
-        "hospital_id": "HOSP-CHENNAI-01",
-        "clinician_label": None,
-        "clinician_notes": None,
-        "reviewer_id": None,
-        "reviewed_at": None,
-        "flagged_evidence": [
-            {
-                "frame_idx": 0,
-                "conf": d.get("conf", room.get("conf", 0.45)),
-                "box": d.get("box", [100, 100, 200, 200]),
-                "evidence_url": media_url,
-            }
-            for d in dets
-        ] if dets else ([{
-            "frame_idx": 0,
-            "conf": 0.85,
-            "box": [110, 95, 230, 215],
-            "evidence_url": media_url,
-        }] if flagged_cnt > 0 else []),
-        "gcs_media_uri": f"gs://{GCS_BUCKET}/demo_videos/{filename}",
-        "gcs_evidence_uris": [f"gs://{GCS_BUCKET}/run_logs/{new_run_id}_evidence_f0.jpg"] if flagged_cnt > 0 else [],
+        "run_id":new_run_id,"timestamp":now_iso,"input_clip":safe_filename,
+        "model":result.get("verified_model"),"requested_model":result.get("requested_model"),
+        "threshold":result["applied_confidence_threshold"],"frames_total":1,"frames_flagged":flagged_cnt,
+        "fps":None,"execution_worker":result["device"],"inference_status":result["inference_status"],
+        "latency_ms":lat,"status":"COMPLETED","review_status":"pending","fl_eligible":False,
+        "media_url":None,"hospital_id":"SIM-LAB-01","clinician_label":None,"clinician_notes":None,
+        "reviewer_id":None,"reviewed_at":None,
+        "flagged_evidence":[{"conf":d["conf"],"box":d["box"]} for d in dets],
+        "gcs_media_uri":None,"gcs_evidence_uris":[],
     }
     _save_run_log(run_record)
-    return new_run_id
-
-def _record_procedure_run(room: Dict[str, Any], approved: List[Dict[str, Any]], mean_lat: float, gcs_uri: Optional[str]) -> str:
-    new_run_id = uuid.uuid4().hex[:8]
-    now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    f_total = room.get("frames_processed", 0) or 1
-    f_flagged = len(approved) or len(room.get("findings", []))
-    fps_val = round(1000.0 / mean_lat, 2) if mean_lat > 0 else 35.7
-    proc_run = {
-        "run_id": new_run_id,
-        "timestamp": now_iso,
-        "input_clip": f"procedure_{room['procedure_id']}.mp4",
-        "model": room.get("model", "yolovit_yolo"),
-        "threshold": float(room.get("conf", 0.45)),
-        "frames_total": f_total,
-        "frames_flagged": f_flagged,
-        "fps": fps_val,
-        "execution_worker": "Cloud Run NVIDIA L4" if room.get("worker") == "cloud_run_l4" else "CPU Preview Mode",
-        "status": "COMPLETED",
-        "review_status": "accepted" if approved else "pending",
-        "fl_eligible": True if approved else False,
-        "media_url": gcs_uri,
-        "hospital_id": "HOSP-CHENNAI-01",
-        "procedure_id": room["procedure_id"],
-        "clinician_label": "accepted" if approved else None,
-        "clinician_notes": f"Procedure {room['procedure_id']} ended with {len(approved)} approved findings.",
-        "reviewer_id": room.get("endoscopist_id", "DR-GOKUL-R") if approved else None,
-        "reviewed_at": now_iso if approved else None,
-        "flagged_evidence": [
-            {
-                "finding_id": f.get("id"),
-                "conf": f.get("conf", 0.8),
-                "location": f.get("location"),
-                "status": f.get("status"),
-            }
-            for f in room.get("findings", [])
-        ],
-        "gcs_media_uri": gcs_uri,
-        "gcs_evidence_uris": [gcs_uri] if gcs_uri else [],
-    }
-    _save_run_log(proc_run)
     return new_run_id
 
 @app.get("/api/v2/runs")
@@ -1167,7 +1125,7 @@ def get_runs():
     return {"runs": list(RUN_LOGS.values()), "total": len(RUN_LOGS)}
 
 @app.get("/api/v2/runs/export-fl-manifest")
-def export_fl_manifest(hospital_id: Optional[str] = "HOSP-CHENNAI-01"):
+def export_fl_manifest(hospital_id: Optional[str] = "SIM-LAB-01"):
     lines = []
     for r in RUN_LOGS.values():
         if r.get("fl_eligible") or r.get("review_status") in ("accepted", "dismissed"):
@@ -1176,7 +1134,7 @@ def export_fl_manifest(hospital_id: Optional[str] = "HOSP-CHENNAI-01"):
             media_uri = r.get("gcs_media_uri") or f"gs://{GCS_BUCKET}/demo_videos/{r.get('input_clip') or (r['run_id'] + '.mp4')}"
             manifest_item = {
                 "run_id": r["run_id"],
-                "hospital_id": r.get("hospital_id", "HOSP-CHENNAI-01"),
+                "hospital_id": r.get("hospital_id", "SIM-LAB-01"),
                 "timestamp": r.get("timestamp"),
                 "model_id": r.get("model"),
                 "decision": r.get("review_status") or r.get("clinician_label") or "accepted",
@@ -1192,7 +1150,7 @@ def export_fl_manifest(hospital_id: Optional[str] = "HOSP-CHENNAI-01"):
                 ],
                 "anonymized_metadata": {
                     "zero_phi": True,
-                    "reviewer_id": r.get("reviewer_id", "DR-GOKUL-R"),
+                    "reviewer_id": r.get("reviewer_id", "SIM-REVIEWER"),
                     "fl_curation_round": "FL-CYCLE-2026-Q1",
                 },
             }
@@ -1212,7 +1170,7 @@ def export_fl_manifest(hospital_id: Optional[str] = "HOSP-CHENNAI-01"):
 def get_run(run_id: str):
     if run_id not in RUN_LOGS:
         try:
-            st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "girpolypposframesrealcolon"))
+            st = storage.Client(project=os.getenv("GOOGLE_CLOUD_PROJECT", "chakra-reviewer-example"))
             blob = st.bucket(GCS_BUCKET).blob(f"run_logs/{run_id}.json")
             if blob.exists():
                 data = json.loads(blob.download_as_text())
@@ -1238,7 +1196,7 @@ def review_run(run_id: str, req: RunReviewReq, request: Request):
     r["clinician_notes"] = clean_notes
     r["reviewer_id"] = clean_reviewer
     r["reviewed_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    r["fl_eligible"] = True
+    r["fl_eligible"] = decision == "accepted" and bool(r.get("gcs_evidence_uris"))
     _save_run_log(r)
     return {"ok": True, "run": r}
 

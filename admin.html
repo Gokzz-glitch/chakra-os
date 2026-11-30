@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHAKRA V2 — Backend Console</title>
+<title>CHAKRA V2 — Backend Console</title><link rel="icon" type="image/png" href="/logo.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
@@ -12,11 +12,10 @@ html.dark{
   --accent:#A8C7FA;--accent-subtle:#004A77;--ok:#10B981;--warn:#F59E0B;--code-bg:#202124;--code-border:#5F6368;
   --code-text:#A8C7FA;--btn-bg:#A8C7FA;--btn-text:#041E49;--side-bg:#1F1F1F;--top-bg:#292A2D;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box}.chakra-logo{width:38px;height:38px;display:block;flex:0 0 38px;object-fit:contain;padding:2px;border:1px solid #ded5c5;border-radius:9px;background:#faf7ef}html.dark .chakra-logo{border-color:#475668;background:#18242e}
 body{margin:0;font-family:"Google Sans",Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:background .2s,color .2s}
 .side{width:240px;background:var(--side-bg);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:6px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.03em;padding:4px 8px 20px;color:var(--text)}
-.logo-icon{color:var(--accent);display:grid;place-items:center}
 .nav{padding:10px 14px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:500;border:1px solid transparent;text-align:left;background:none;transition:all .15s}
 .nav:hover{background:var(--accent-subtle);color:var(--text)}
 .nav.active{background:var(--accent-subtle);color:var(--accent);font-weight:600}
@@ -98,6 +97,7 @@ html.dark .badge-danger{background:#7f1d1d;color:#fecaca}
 .conf-wheel::before,.conf-wheel img{display:none}
 .conf-wheel.ready::before{content:"";display:block;position:absolute;left:calc(var(--wheel)/2);right:calc(var(--wheel)/2);top:calc(50% - 3px);height:6px;border-radius:6px;background:linear-gradient(to right,var(--accent) var(--fill),var(--line) var(--fill))}
 .conf-wheel.ready img{display:block;position:absolute;left:0;top:50%;width:var(--wheel);height:var(--wheel);pointer-events:none;border-radius:50%;background:white;transform:translate(var(--travel),-50%) rotate(var(--angle))}
+html.dark .conf-wheel.ready img{background:#18242e}
 .conf-wheel:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 @media(prefers-reduced-motion:reduce){.conf-wheel.ready img{transform:translate(var(--travel),-50%)}}
 @media(forced-colors:active){.conf-wheel.ready input{opacity:1;appearance:auto}.conf-wheel.ready::before,.conf-wheel.ready img{display:none}}
@@ -110,15 +110,7 @@ html.dark .badge-danger{background:#7f1d1d;color:#fecaca}
 </style><script src="/v2/assets/operation-feedback.js"></script></head><body>
 <aside class="side">
   <div class="brand">
-    <img src="/logo.png" alt="CHAKRA Logo" style="height:32px;width:auto;object-fit:contain" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block'">
-    <div id="svgLogo" class="logo-icon" style="display:none">
-      <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="7" stroke-dasharray="6 3" opacity="0.85"/>
-        <circle cx="50" cy="50" r="28" stroke="currentColor" stroke-width="6"/>
-        <circle cx="50" cy="50" r="12" fill="currentColor"/>
-        <path d="M50 6 L50 22 M50 78 L50 94 M6 50 L22 50 M78 50 L94 50 M19 19 L30 30 M70 70 L81 81 M19 81 L30 70 M70 30 L81 19" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-      </svg>
-    </div>
+    <img class="chakra-logo" src="/logo.png" width="38" height="38" alt="">
     <span>CHAKRA</span>
   </div>
   <select class="mobile-sections" aria-label="Admin section"></select>
@@ -138,7 +130,7 @@ html.dark .badge-danger{background:#7f1d1d;color:#fecaca}
 </aside>
 <div class="main">
   <header class="top">
-    <div style="font-size:13px;color:var(--muted)">GCP Project: <b style="color:var(--text)">girpolypposframesrealcolon</b> · <b style="color:var(--text)">asia-south1 / asia-southeast1 L4</b></div>
+    <div style="font-size:13px;color:var(--muted)">Local sandbox · no Google Cloud account or GPU needed</div>
     <div style="display:flex;gap:10px;align-items:center">
       <button id="themeToggle" class="pill" style="cursor:pointer" onclick="toggleTheme()"><span id="themeIcon" style="display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></span> <span id="themeLabel">Light Mode</span></button>
       <span class="pill"><span id="gpuDot" class="dot"></span><span id="gpuTxt">Waking Cloud Run L4...</span></span>
@@ -167,7 +159,7 @@ html.dark .badge-danger{background:#7f1d1d;color:#fecaca}
 </section>
     <section id="tab-setup">
       <h2>Clinical Session Setup & Mobile Pairing</h2>
-      <p class="sub">Configure model, threshold, and L4 compute. Scan the QR code or enter the 6-digit code on the phone capture page. Overlays activate only when the doctor clicks Start.</p>
+      <p class="sub">Request a model, threshold and compute mode. The result identifies what actually ran. Scan the QR code or enter the 6-digit code on the phone capture page. Frames are processed only after the doctor starts the procedure.</p>
       <div class="grid3">
         <div class="card">
           <h3>1. Pairing Room & Mobile QR</h3>
@@ -188,38 +180,38 @@ html.dark .badge-danger{background:#7f1d1d;color:#fecaca}
         </div>
         <div class="card">
           <h3>2. Model, Threshold & Worker</h3>
-          <label>Active Detector Model</label>
-          <select id="modelSel"><option value="yolovit_yolo">YOLOViT-YOLO (weights.pt · Verified L4)</option><option value="pvt_pranet_v1">PVT-PraNet-V1 (GCS Staged)</option><option value="chakranet">AdaBN-ChakraNet (GCS Staged)</option></select>
+          <label for="modelSel">Requested detector model</label>
+          <select id="modelSel"><option value="yolovit_yolo">YOLOViT-YOLO (requested)</option><option value="pvt_pranet_v1">PVT-PraNet-V1 (request only)</option><option value="chakranet">AdaBN-ChakraNet (request only)</option></select>
           <label for="confRange">Confidence Threshold: <b id="confVal">0.45</b></label>
           <div class="conf-wheel"><input id="confRange" type="range" min="0.15" max="0.90" step="0.05" value="0.45" oninput="confVal.textContent=Number(this.value).toFixed(2)"><img src="/logo.png" alt="" aria-hidden="true" draggable="false"></div>
-          <label>Compute Backend</label>
-          <select id="workerSel"><option value="cloud_run_l4">Cloud Run NVIDIA L4 GPU (Default)</option><option value="cpu_preview">Cloud Run CPU Preview Fallback</option></select>
+          <label for="workerSel">Requested compute mode</label>
+          <select id="workerSel"><option value="cloud_run_l4">Cloud Run NVIDIA L4 worker (requested)</option><option value="cpu_preview">CPU preview (no detector)</option></select>
           <label>Endoscopist ID</label>
-          <input id="docId" value="DR-GOKUL-R">
+          <input id="docId" value="SIM-REVIEWER">
           <button class="btn ok" style="width:100%;margin-top:14px" onclick="applyConfig()">Apply Live Configuration</button>
-          <div id="cfgMsg" style="font-size:12px;color:var(--ok);margin-top:8px"></div>
+          <div id="cfgMsg" role="status" style="font-size:12px;color:var(--ok);margin-top:8px"></div>
         </div>
         <div class="card">
-          <h3>3. Direct Model Test (Upload or GCS Clip)</h3>
-          <p style="font-size:12px;color:var(--muted);margin-top:0">Test the active L4 model right here without pairing a phone.</p>
+          <h3>3. Single-frame check (upload or cloud clip)</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:0">Sends one image or one sampled frame from a video. This does not benchmark a whole clip, verify model accuracy, or establish clinical performance.</p>
           <label>Select Cloud Demo Video (from GCS):</label>
           <div style="display:flex;gap:6px;margin-bottom:10px">
             <select id="cloudClipSel" style="flex:1"></select>
-            <button class="btn ok" style="width:auto" onclick="runCloudClipTest()">Run L4 Test</button>
+            <button class="btn ok" style="width:auto" onclick="runCloudClipTest()">Check one frame</button>
           </div>
           <label>Or Upload Local File:</label>
           <input type="file" id="testFile" accept="image/*,video/*">
-          <button class="btn" style="width:100%;margin-top:10px" onclick="runAdminTest()">Run L4 Upload Test</button>
-          <div id="testMeta" style="font-size:12px;color:var(--accent);margin-top:8px"></div>
-          <img id="testImg" class="preview hide">
+          <button class="btn" style="width:100%;margin-top:10px" onclick="runAdminTest()">Check one uploaded frame</button>
+          <div id="testMeta" role="status" style="font-size:12px;color:var(--accent);margin-top:8px"></div>
+          <img id="testImg" class="preview hide" alt="Returned frame from the single-frame check">
           <video id="tmpVid" class="hide" muted playsinline></video>
         </div>
       </div>
     </section>
 
     <section id="tab-models" class="hide">
-      <h2>Verified Model Registry</h2>
-      <p class="sub">Isolated container catalog separating clinical demo weights from commercial Apache 2.0 RF-DETR roadmap.</p>
+      <h2>Model registry</h2>
+      <p class="sub">Availability in this catalog does not prove which model ran. Check the verified model on each inference result.</p>
       <div id="modelGrid" class="grid2"></div>
     </section>
 
@@ -234,7 +226,7 @@ html.dark .badge-danger{background:#7f1d1d;color:#fecaca}
 
     <section id="tab-analytics" class="hide">
       <h2>Live BigQuery Quality & ADR Warehouse</h2>
-      <p class="sub">Committed only after mandatory clinician HITL sign-off. Verified read-only via Google BigQuery MCP (<code>https://bigquery.googleapis.com/mcp</code>).</p>
+      <p class="sub">Warehouse writes and clinician sign-off are disabled in this synthetic reviewer.</p>
       <button class="btn ghost" style="margin-bottom:14px" onclick="loadAnalytics()">Refresh BigQuery Metrics</button>
       <div id="bqWrap" class="grid2"></div>
     </section>
@@ -260,7 +252,7 @@ html.dark .badge-danger{background:#7f1d1d;color:#fecaca}
               <b id="histPatId" style="font-size:16px;color:var(--text)">DEMO-PATIENT-01</b>
               <span id="histAbha" class="pill" style="margin-left:10px">ABHA-HASH-677466</span>
             </div>
-            <div><span>Home Hospital: </span><b id="histHospId">HOSP-CHENNAI-01</b></div>
+            <div><span>Home Hospital: </span><b id="histHospId">SIM-LAB-01</b></div>
           </div>
         </div>
 
@@ -388,8 +380,8 @@ html.dark .badge-danger{background:#7f1d1d;color:#fecaca}
           <div id="runSummaryBox">
             <div class="row"><span>Run ID</span><b id="sumRunId" style="font-family:monospace">--</b></div>
             <div class="row"><span>Execution Timestamp</span><b id="sumTs">--</b></div>
-            <div class="row"><span>Hospital Tenant</span><b id="sumHosp">HOSP-CHENNAI-01</b></div>
-            <div class="row"><span>Active Model</span><b id="sumModel">--</b></div>
+            <div class="row"><span>Hospital Tenant</span><b id="sumHosp">SIM-LAB-01</b></div>
+            <div class="row"><span>Recorded model label</span><b id="sumModel">--</b></div>
             <div class="row"><span>Confidence Threshold</span><b id="sumThresh">--</b></div>
             <div class="row"><span>Frames Processed / Flagged</span><b id="sumFrames">--</b></div>
             <div class="row"><span>Execution Speed</span><b id="sumFps">--</b></div>
@@ -510,7 +502,7 @@ function updateThemeIcon(isDark){
 initTheme();
 
 function tab(id,el){
-  document.querySelectorAll('section').forEach(s=>s.classList.add('hide'));
+  document.querySelectorAll('section[id^="tab-"]').forEach(s=>s.classList.add('hide'));
   document.getElementById('tab-'+id).classList.remove('hide');
   document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
   el.classList.add('active');
@@ -526,7 +518,7 @@ async function loadPatientHistory(pId){
   encountersList.innerHTML = '<div class="card skeleton skeleton-card"></div><div class="card skeleton skeleton-card"></div>';
   try {
     const res = await fetch(`/api/v2/patients/${pId}/history`, {
-      headers: { 'X-Hospital-ID': 'HOSP-CHENNAI-01' }
+      headers: { 'X-Hospital-ID': 'SIM-LAB-01' }
     });
     if(!res.ok){
       const err = await res.json();
@@ -642,13 +634,13 @@ function renderQr(code){
   if(inlineBox){
     inlineBox.innerHTML='';
     if(window.QRCode){ new QRCode(inlineBox,{text:url,width:72,height:72,correctLevel:QRCode.CorrectLevel.M}); }
-    else { inlineBox.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=72x72&data=${encodeURIComponent(url)}" width="72" height="72" alt="QR">`; }
+    else { inlineBox.textContent='QR unavailable. Enter the room code manually.'; }
   }
   const modalBox=document.getElementById('qrModalBox');
   if(modalBox){
     modalBox.innerHTML='';
     if(window.QRCode){ new QRCode(modalBox,{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M}); }
-    else { modalBox.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}" width="220" height="220" alt="QR">`; }
+    else { modalBox.textContent='QR unavailable. Enter the room code manually.'; }
   }
 }
 function openQrModal(){ qrModal.style.display='flex'; }
@@ -666,39 +658,99 @@ function connectWs(){
     }
     if(m.type==='phone_status'){
       phoneDot.className='dot'+(m.connected?' ok':'');
-      phoneTxt.textContent=m.connected?'Phone: Paired Live':'Phone: Waiting';
-      phoneState.textContent=m.connected?'Connected (Streaming)':'Disconnected';
+      phoneTxt.textContent=m.connected?'Phone: Paired':'Phone: Waiting';
+      phoneState.textContent=m.connected?'Connected':'Disconnected';
     }
-    if(m.type==='procedure_started'){ docState.textContent='ACTIVE (Live Overlay On)'; docState.style.color='#10b981'; }
-    if(m.type==='procedure_ended'){ docState.textContent='Completed (Report Modal)'; docState.style.color='#0b57d0'; }
-    if(m.type==='hud_frame'){ frameCnt.textContent=`${m.frames_processed} (${m.latency_ms} ms)`; }
+    if(m.type==='procedure_started'){ docState.textContent='Procedure started · awaiting a frame'; docState.style.color='#10b981'; }
+    if(m.type==='procedure_ended'){ docState.textContent='Procedure ended · review report'; docState.style.color='#0b57d0'; }
+    if(m.type==='hud_frame'){
+      const state=m.inference_status==='inference'
+        ? `Inference · verified model: ${m.verified_model||'not reported'}`
+        : m.inference_status==='preview'?'Preview only · no detector output':'Frame received · inference unverified';
+      frameCnt.textContent=`${m.frames_processed??0} · ${state}${m.device?' · '+m.device:''}`;
+    }
   };
+}
+async function resultJSON(path,init){
+  const r=await fetch(path,init);const d=await r.json().catch(()=>null);
+  if(!r.ok||!d) throw new Error(typeof d?.detail==='string'?d.detail:`Request failed (HTTP ${r.status}).`);
+  return d;
 }
 async function applyConfig(){
   if(!roomCode) return;
-  await chakraFeedback.request('Apply configuration',`/api/v2/rooms/${roomCode}/config`,{
-    method:'PATCH',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:modelSel.value,conf:parseFloat(confRange.value),worker:workerSel.value,endoscopist_id:docId.value})
-  });
-  cfgMsg.textContent=`Synced ${modelSel.value} @ ${confRange.value} (${workerSel.value}) to Doctor HUD & Phone.`;
+  const requested={model:modelSel.value,conf:parseFloat(confRange.value),worker:workerSel.value,endoscopist_id:docId.value};
+  cfgMsg.textContent='Saving room preferences…';
+  try{
+    const d=await resultJSON(`/api/v2/rooms/${roomCode}/config`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(requested)});
+    if(d.ok!==true) throw new Error('Configuration save was not confirmed.');
+    const room=d.room||requested;
+    cfgMsg.textContent=`Room preferences saved: requested model ${room.model||requested.model}, threshold ${Number(room.conf??requested.conf).toFixed(2)}, worker ${room.worker||requested.worker}. Actual inference is not verified until a frame result arrives.`;
+  }catch(e){cfgMsg.textContent='Configuration not verified: '+e.message;}
 }
 async function copyCode(){ if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);chakraFeedback.emit("success","Pairing code copied")}catch{chakraFeedback.emit("error","Could not copy pairing code")} }
-async function runAdminTest(){
-  const f=testFile.files[0]; if(!f||!roomCode) return alert('Choose an image or video file first');
-  testMeta.textContent='Running Cloud Run L4 inference...';
-  let blob=f;
-  if(f.type.startsWith('video/')){
-    const v=tmpVid; v.src=URL.createObjectURL(f);
-    await new Promise(res=>{v.onloadeddata=()=>{v.currentTime=Math.min(1,v.duration/2||0);}; v.onseeked=res;});
-    const c=document.createElement('canvas'); c.width=640; c.height=Math.round(640*(v.videoHeight/v.videoWidth||0.75));
+function mediaEvent(video,event,trigger){
+  return new Promise((resolve,reject)=>{
+    const clear=()=>{clearTimeout(timer);video.removeEventListener(event,ok);video.removeEventListener('error',fail);};
+    const ok=()=>{clear();resolve();};const fail=()=>{clear();reject(new Error('Could not decode a video frame.'));};
+    const timer=setTimeout(fail,8000);
+    video.addEventListener(event,ok,{once:true});video.addEventListener('error',fail,{once:true});
+    try{trigger();}catch(e){clear();reject(e);}
+  });
+}
+async function sampleVideo(src){
+  const v=tmpVid;
+  try{
+    await mediaEvent(v,'loadeddata',()=>{v.src=src;v.load();});
+    if(Number.isFinite(v.duration)&&v.duration>0){
+      const sampleAt=Math.min(1,v.duration/2);
+      if(sampleAt>0) await mediaEvent(v,'seeked',()=>{v.currentTime=sampleAt;});
+    }
+    if(!v.videoWidth||!v.videoHeight) throw new Error('No frame is available.');
+    const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*(v.videoHeight/v.videoWidth));
     c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-    blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.85));
-  }
-  const fd=new FormData(); fd.append('file',blob,f.name||'test.jpg');
-  const d=await (await chakraFeedback.request('Run frame test',`/api/v2/rooms/${roomCode}/admin-test-frame`,{method:'POST',body:fd})).json();
-  testMeta.textContent=`${d.device} | ${d.latency_ms} ms | Detections: ${d.count}`;
-  testImg.src='data:image/jpeg;base64,'+d.overlay_jpg_b64; testImg.classList.remove('hide');
-  loadRuns();
+    const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.85));
+    if(!blob) throw new Error('Could not extract the selected frame.');
+    return blob;
+  }finally{v.pause();v.removeAttribute('src');v.load();}
+}
+let frameTestBusy=false;
+async function checkFrame(label,read){
+  if(frameTestBusy) return;
+  if(!roomCode){testMeta.textContent='Create a pairing room first.';return;}
+  const selectedRoom=roomCode;
+  const requested=modelSel.value;
+  frameTestBusy=true;testImg.classList.add('hide');testImg.removeAttribute('src');
+  testMeta.textContent='Preparing one frame…';
+  try{
+    const blob=await read();
+    testMeta.textContent='Requesting a single-frame result…';
+    const fd=new FormData();fd.append('file',blob,label||'frame.jpg');
+    const d=await resultJSON(`/api/v2/rooms/${selectedRoom}/admin-test-frame`,{method:'POST',body:fd});
+    if(selectedRoom!==roomCode){testMeta.textContent='Room changed. Run the check again.';return;}
+    const parts=['Single frame'];
+    if(d.inference_status==='inference'){
+      parts.push('Inference returned',`Verified model: ${d.verified_model||'not reported'}`);
+      if(Number.isFinite(d.applied_confidence_threshold))parts.push(`Applied threshold: ${d.applied_confidence_threshold}`);
+      if(Number.isFinite(d.latency_ms))parts.push(`${d.latency_ms} ms for this frame`);
+      if(Number.isInteger(d.count))parts.push(`Candidates: ${d.count}`);
+    }else if(d.inference_status==='preview') parts.push('Preview only. No detector ran; candidate count and accuracy are unknown.');
+    else parts.push('Inference status not verified.');
+    parts.push(`Requested model: ${d.requested_model||requested}`);
+    if(d.device) parts.push(`Device: ${d.device}`);
+    testMeta.textContent=parts.join(' · ');
+    if(d.overlay_jpg_b64){testImg.src='data:image/jpeg;base64,'+d.overlay_jpg_b64;testImg.classList.remove('hide');}
+    loadRuns();
+  }catch(e){testMeta.textContent='Single-frame check failed: '+e.message;}
+  finally{frameTestBusy=false;}
+}
+async function runAdminTest(){
+  const f=testFile.files[0];
+  if(!f){testMeta.textContent='Choose an image or video first.';return;}
+  return checkFrame(f.name,async()=>{
+    if(!f.type.startsWith('video/'))return f;
+    const src=URL.createObjectURL(f);
+    try{return await sampleVideo(src);}finally{URL.revokeObjectURL(src);}
+  });
 }
 async function loadAnalytics(){
   bqWrap.innerHTML='<div class="card skeleton skeleton-card"></div><div class="card skeleton skeleton-card"></div>';
@@ -707,8 +759,8 @@ async function loadAnalytics(){
   bqWrap.innerHTML=d.metrics.map(r=>`<div class="card"><h3>${r.endoscopist_id}</h3>
     <div class="row"><span>Signed Procedures</span><b>${r.total_procedures}</b></div>
     <div class="row"><span>Mean Withdrawal</span><b>${r.mean_withdrawal_min} min</b></div>
-    <div class="row"><span>Mean L4 Latency</span><b>${r.mean_gpu_ms} ms</b></div>
-    <div style="margin-top:10px;font-size:12px">Polyp Detection Rate (PDR): <b>${r.pdr_pct}%</b><div class="barwrap"><div class="bar" style="width:${Math.min(100,r.pdr_pct||0)}%"></div></div></div>
+    <div class="row"><span>Mean reported latency</span><b>${r.mean_gpu_ms} ms</b></div>
+    <div style="margin-top:10px;font-size:12px">Recorded candidate rate: <b>${r.pdr_pct}%</b><div class="barwrap"><div class="bar" style="width:${Math.min(100,r.pdr_pct||0)}%"></div></div></div>
     <div style="margin-top:8px;font-size:12px">BBPS Prep Adequacy: <b>${r.prep_adequacy_pct}%</b><div class="barwrap"><div class="bar" style="width:${Math.min(100,r.prep_adequacy_pct||0)}%"></div></div></div>
   </div>`).join('');
 }
@@ -719,27 +771,15 @@ async function loadClips(){
   }catch(e){}
 }
 async function runCloudClipTest(){
-  if(!roomCode) return alert('Mint a room first');
-  const opt=cloudClipSel.options[cloudClipSel.selectedIndex]; if(!opt) return;
+  const opt=cloudClipSel.options[cloudClipSel.selectedIndex];
+  if(!opt){testMeta.textContent='Choose a cloud demo clip first.';return;}
   const name=opt.value, fmt=opt.getAttribute('data-fmt'), url=opt.getAttribute('data-url');
-  testMeta.textContent=`Fetching frame from ${name}...`;
-  let blob;
-  if(fmt==='avi'){
-    const r=await fetch(`/api/v2/demo-videos/${name}/frame?idx=0`);
-    blob=await r.blob();
-  } else {
-    const v=tmpVid; v.src=url;
-    await new Promise(res=>{v.onloadeddata=()=>{v.currentTime=Math.min(1,v.duration/2||0);}; v.onseeked=res;});
-    const c=document.createElement('canvas'); c.width=640; c.height=Math.round(640*(v.videoHeight/v.videoWidth||0.75));
-    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-    blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.85));
-  }
-  testMeta.textContent='Running Cloud Run L4 inference on demo clip...';
-  const fd=new FormData(); fd.append('file',blob,name);
-  const d=await (await chakraFeedback.request('Run frame test',`/api/v2/rooms/${roomCode}/admin-test-frame`,{method:'POST',body:fd})).json();
-  testMeta.textContent=`${d.device} | ${d.latency_ms} ms | Detections: ${d.count}`;
-  testImg.src='data:image/jpeg;base64,'+d.overlay_jpg_b64; testImg.classList.remove('hide');
-  loadRuns();
+  return checkFrame(name,async()=>{
+    if(fmt!=='avi') return sampleVideo(url);
+    const r=await fetch(`/api/v2/demo-videos/${encodeURIComponent(name)}/frame?idx=0`);
+    if(!r.ok)throw new Error(`Demo frame unavailable (HTTP ${r.status}).`);
+    return r.blob();
+  });
 }
 
 let allRuns=[];
@@ -797,7 +837,7 @@ function renderRunsTable(runs){
       <td><a href="javascript:void(0)" onclick="openInReview('${r.run_id}')" style="font-family:monospace;font-weight:700;color:var(--accent);text-decoration:none">${r.run_id}</a></td>
       <td style="font-size:12px;color:var(--muted)">${ts}</td>
       <td><b>${clip}</b></td>
-      <td><code>${r.model||'yolovit_yolo'}</code></td>
+      <td><code>${r.model||'not reported'}</code></td>
       <td>${frames}</td>
       <td><span style="font-weight:600;color:var(--ok)">${fps}</span></td>
       <td style="font-size:12px;color:var(--muted)">${r.execution_worker||'Cloud Run NVIDIA L4'}</td>
@@ -857,7 +897,7 @@ function displayRunInReview(runId){
 
   if(document.getElementById('sumRunId')) sumRunId.textContent=run.run_id;
   if(document.getElementById('sumTs')) sumTs.textContent=run.timestamp?(new Date(run.timestamp).toLocaleString()):'--';
-  if(document.getElementById('sumHosp')) sumHosp.textContent=run.hospital_id||'HOSP-CHENNAI-01';
+  if(document.getElementById('sumHosp')) sumHosp.textContent=run.hospital_id||'SIM-LAB-01';
   if(document.getElementById('sumModel')) sumModel.textContent=run.model;
   if(document.getElementById('sumThresh')) sumThresh.textContent=run.threshold!=null?Number(run.threshold).toFixed(2):'0.45';
   if(document.getElementById('sumFrames')) sumFrames.textContent=`${run.frames_total||1} frames / ${run.frames_flagged||0} flagged`;
@@ -898,7 +938,7 @@ function displayRunInReview(runId){
   previewTitle.textContent=procedure?'Procedure evidence':'Run evidence';
   if(!source){
     notice(procedure?'No recording or evidence frame was saved for this procedure.':'No media was attached to this run.');
-  }else if(source.startsWith('gs://girpolypposframesrealcolon-chakra-models/')){
+  }else if(source.startsWith('gs://chakra-reviewer-example-media/')){
     reviewNoMedia.textContent='This run has a private evidence file. ';
     const a=document.createElement('a');a.textContent='Open saved evidence';a.target='_blank';a.rel='noopener';
     const url='https://storage.cloud.google.com/'+source.slice(5).split('/').map(encodeURIComponent).join('/');
@@ -956,7 +996,7 @@ async function submitRunReview(decision){
       body:JSON.stringify({
         decision:decision,
         reason:reason,
-        reviewer_id:'DR-GOKUL-R'
+        reviewer_id:'SIM-REVIEWER'
       })
     });
     const d=await res.json();
@@ -1006,4 +1046,51 @@ warmup(); loadCatalog(); loadClips(); mintRoom(); loadRuns();
  wheel.addEventListener('load',enable);enable();
  slider.addEventListener('input',render);new ResizeObserver(render).observe(wrap);
 })();
-</script></body></html>
+</script>
+<script src="/v2/assets/voice-controls.js"></script>
+<script>
+if(window.ChakraVoice){
+  const adminTab=(id)=>()=>{
+    const button=[...document.querySelectorAll('.side .nav')].find(b=>b.getAttribute('onclick')?.startsWith("tab('"+id+"',"));
+    if(!button) throw new Error('This Admin section is unavailable.');
+    button.click();
+    return 'Opened '+button.textContent.replace(/^\d+\.\s*/, '')+'.';
+  };
+  const showSetup=adminTab('setup');
+  const setEighty=()=>{showSetup();const slider=document.getElementById('confRange');slider.value='0.80';slider.dispatchEvent(new Event('input',{bubbles:true}));return 'Requested threshold set to 0.80 in the form. Apply configuration to save.';};
+  function chooseAdminClip(step){
+    showSetup();
+    const select=document.getElementById('cloudClipSel');
+    if(!select?.options.length)throw new Error('No cloud demo clips are available.');
+    select.selectedIndex=step===0?0:(select.selectedIndex+1)%select.options.length;
+    return 'Selected '+select.options[select.selectedIndex].text+'. No test was started.';
+  }
+  function chooseAdminWorker(value){
+    showSetup();document.getElementById('workerSel').value=value;
+    return value==='cpu_preview'?'CPU preview selected. Apply configuration to save.':'L4 worker selected as a preference. Apply configuration to save.';
+  }
+  ChakraVoice.mount({context:()=>JSON.stringify([roomCode,modelSel.value,confRange.value,workerSel.value,docId.value,cloudClipSel.value]),commands:[
+    {phrase:'show setup',description:'Open Setup and Pairing.',run:showSetup},
+    {phrase:'show model registry',description:'Open the model catalog.',run:adminTab('models')},
+    {phrase:'show workers',description:'Open Compute Workers.',run:adminTab('workers')},
+    {phrase:'show analytics',description:'Open analytics.',run:adminTab('analytics')},
+    {phrase:'show patient history',description:'Open the demo patient history section.',run:adminTab('history')},
+    {phrase:'show runs',description:'Open Runs.',run:adminTab('runs')},
+    {phrase:'show review',description:'Open the review page without changing any decision.',run:adminTab('review')},
+    {phrase:'show patient results map',description:'Open the demo results map.',run:adminTab('galaxy')},
+    {phrase:'create demo room',description:'Create a new demo pairing room; requires spoken confirmation.',confirm:true,run:async()=>{showSetup();const previous=roomCode;await mintRoom();if(!roomCode||roomCode===previous)return 'No new room verified. Check the console.';return 'Demo room created. The pairing code is displayed.';}},
+    {phrase:'show pairing code',description:'Show the current code and QR.',run:()=>{if(!roomCode)throw new Error('Create a demo room first.');showSetup();openQrModal();return 'Pairing code and QR opened.';}},
+    {phrase:'close pairing code',description:'Dismiss the pairing QR.',run:()=>{closeQrModal();return 'Pairing code closed.';}},
+    {phrase:'set confidence to eighty percent',description:'Set the draft slider to 0.80. Requires confirmation; does not apply room configuration.',confirm:true,run:setEighty},
+    {phrase:'set confidence to 80 percent',description:'Numeric alternate for the threshold setting.',confirm:true,run:setEighty},
+    {phrase:'select cpu preview',description:'Select CPU preview in the form. No detector is run.',run:()=>chooseAdminWorker('cpu_preview')},
+    {phrase:'select l four worker',description:'Select the L4 worker preference in the form.',run:()=>chooseAdminWorker('cloud_run_l4')},
+    {phrase:'apply configuration',description:'Send the current model, threshold and worker preferences; requires confirmation.',confirm:true,run:async()=>{if(!roomCode)throw new Error('Create a demo room first.');showSetup();await applyConfig();return document.getElementById('cfgMsg').textContent;}},
+    {phrase:'select first demo clip',description:'Select the first available clip without running it.',run:()=>chooseAdminClip(0)},
+    {phrase:'select next demo clip',description:'Move to the next available clip without running it.',run:()=>chooseAdminClip(1)},
+    {phrase:'run single frame check',description:'Check one frame from the selected demo clip; requires confirmation. No whole-clip test.',confirm:true,run:async()=>{showSetup();await runCloudClipTest();return document.getElementById('testMeta').textContent;}}
+  ]});
+}
+</script>
+</body></html>
+

@@ -3,7 +3,6 @@
   const dialog = document.getElementById('historyDialog');
   if (!holder || !dialog) return;
   const note = document.getElementById('patient'), detail = document.getElementById('visits');
-  const bucket = 'girpolypposframesrealcolon-chakra-models';
   const make = (tag, value) => {
     const element = document.createElement(tag); element.textContent = value; return element;
   };
@@ -13,13 +12,9 @@
   function select(row) {
     selected = row;
     for (const b of holder.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.textContent === row.patient_id));
-    const folder = make('a', 'Open private run history in Google Cloud');
-    folder.href = 'https://console.cloud.google.com/storage/browser/' + bucket + '/evaluation-runs/' + row.patient_id + '?project=girpolypposframesrealcolon';
-    folder.target = '_blank'; folder.rel = 'noopener';
     detail.replaceChildren(make('h3', row.patient_id), make('p', 'Synthetic hospital UHID · ' + row.demo_uhid), make('p', 'Synthetic ABHA · ' + row.demo_abha), make('p', row.source + ' · ' + row.annotation),
-      make('p', row.frames.toLocaleString() + ' original frames · ' + row.fps.toFixed(2) + ' fps'),
-      make('p', 'YOLOViT · ChakraNet · PVT-PraNet · SEPNet'), folder,
-      make('p', 'Each completed run includes an annotated replay and a frame log. Segmentation runs also include lossless masks.'));
+      make('p', row.frames.toLocaleString() + ' illustrative frames · ' + row.fps.toFixed(2) + ' fps'),
+      make('p', 'This fictional case has no real media or detector results.'));
     for (const [model, run] of Object.entries(row.run_notes || {})) {
       const summary = document.createElement('details');
       summary.append(make('summary', model + ' · ' + run.flagged.toLocaleString() + ' of ' + run.frames.toLocaleString() + ' frames above 0.70'),
@@ -54,7 +49,7 @@
       const response = await fetch('/v2/assets/cohort-index.json');
       if (!response.ok) throw Error();
       cohort = await response.json(); activeGroup ||= cohort[0].label;
-      note.textContent = cohort.length + ' fictional patients · one original dataset video per patient';
+      note.textContent = cohort.length + ' fictional cases · no real recordings';
       draw();
     } catch { note.textContent = 'Cohort unavailable. Refresh to retry.'; }
   }

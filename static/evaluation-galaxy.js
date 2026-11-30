@@ -50,20 +50,6 @@
    for(const m of (chosen?[chosen]:data.models)){
      const r=runs.get(selected+'/'+m),box=element('div','');box.className='eg-run';
      box.append(element('strong',names[m]),element('p',r?r.frames.toLocaleString()+' frames · '+r.flagged.toLocaleString()+' flagged above 0.70 · '+r.device:'Awaiting completion record'));
-     if(r){for(const file of r.files){const a=element('a',{'frames.jsonl':'Frame log','masks.zip':'Masks','replay.mp4':'Replay'}[file]||file);
-       const objectName=['evaluation-runs',selected,m,data.batch,file].join('/');
-       const media='https://storage.cloud.google.com/'+data.bucket+'/'+objectName.split('/').map(encodeURIComponent).join('/');
-       const chooser=new URL('https://accounts.google.com/AccountChooser');
-       chooser.searchParams.set('continue',media);a.href=chooser.href;
-       a.title='Choose a Google account with access to the project';
-       a.target='_blank';a.rel='noopener';box.append(a)}}
-     if(r){
-       const help=element('details','');help.append(element('summary','File access'));
-       help.append(element('p','Choose the Google account that can view this project. A 403 means Google denied this request. If it persists, check access with the project owner.'));
-       const folder=element('a','View run in Cloud Console');
-       folder.href='https://console.cloud.google.com/storage/browser/'+data.bucket+'/evaluation-runs/'+selected+'/'+m+'/'+data.batch+'?project=girpolypposframesrealcolon';
-       folder.target='_blank';folder.rel='noopener';help.append(folder);box.append(help);
-     }
      const note = p.run_notes?.[m];
      if (r && note && note.batch === data.batch && note.frames === r.frames && note.flagged === r.flagged) {
        box.append(element('p', 'Gemini guide · ' + note.guide), element('small', note.explainer));
@@ -80,9 +66,9 @@
      if(!data){for(const p of next.patients)$('patient').append(new Option(p.patient_id,p.patient_id))}
      data=next;const key=data.runs.map(r=>r.patient+r.model+r.completed).sort().join('|');
      $('count').textContent=data.runs.length+' / '+(data.patients.length*data.models.length)+' completed';
-     $('time').textContent='Cloud checked '+new Date(data.checked).toLocaleTimeString();
+     $('time').textContent='Synthetic cohort · detector not included';
      if(digest!==key||!svg.childElementCount){digest=key;draw()}
-   }catch{$('time').textContent=data?'Refresh delayed · last checked '+new Date(data.checked).toLocaleTimeString():'Cloud results unavailable · retrying';}
+   }catch{$('time').textContent=data?'Refresh delayed · last checked '+new Date(data.checked).toLocaleTimeString():'Training cohort unavailable · retrying';}
    finally{pending=false}
  }
  $('layout').onchange=e=>{layout=e.target.value;draw()};$('filter').onchange=draw;$('flags').onchange=draw;

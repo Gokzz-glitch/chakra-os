@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHAKRA V2 — Phone Capture</title>
+<title>CHAKRA V2 — Phone Capture</title><link rel="icon" type="image/png" href="/logo.png">
 <style>
 :root{
   --bg:#F6F8FC;--panel:#FFFFFF;--panel-elevated:#F0F4F9;--line:#E0E3EB;--text:#1F1F1F;--muted:#5E5E5E;
@@ -11,7 +11,7 @@ html.dark{
   --accent:#A8C7FA;--accent-subtle:#004A77;--ok:#10B981;--warn:#F59E0B;--code-bg:#202124;--code-border:#5F6368;
   --code-text:#A8C7FA;--btn-bg:#A8C7FA;--btn-text:#041E49;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box}.chakra-logo{width:38px;height:38px;display:block;flex:0 0 38px;object-fit:contain;padding:2px;border:1px solid #ded5c5;border-radius:9px;background:#faf7ef}html.dark .chakra-logo{border-color:#475668;background:#18242e}
 body{margin:0;font-family:"Google Sans",Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);padding:18px;max-width:480px;margin:0 auto;transition:background .2s,color .2s}
 .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:.02em;color:var(--text)}
@@ -38,13 +38,7 @@ body{width:100%;max-width:clamp(480px,70vw,800px);padding:clamp(10px,2vw,22px)}
 </style><script src="/v2/assets/operation-feedback.js"></script></head><body>
 <div class="hdr">
   <div class="brand">
-    <img src="/logo.png" alt="CHAKRA Logo" style="height:26px;width:auto;object-fit:contain" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block'">
-    <svg id="svgLogo" width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="color:var(--accent);display:none">
-      <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="7" stroke-dasharray="6 3" opacity="0.85"/>
-      <circle cx="50" cy="50" r="28" stroke="currentColor" stroke-width="6"/>
-      <circle cx="50" cy="50" r="12" fill="currentColor"/>
-      <path d="M50 6 L50 22 M50 78 L50 94 M6 50 L22 50 M78 50 L94 50 M19 19 L30 30 M70 70 L81 81 M19 81 L30 70 M70 30 L81 19" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-    </svg>
+    <img class="chakra-logo" src="/logo.png" width="38" height="38" alt="">
     <span>CHAKRA Mobile Scope</span>
   </div>
   <button id="themeToggle" class="pill" onclick="toggleTheme()"><span id="themeIcon" style="display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></span> <span id="themeLabel">Light</span></button>
@@ -60,30 +54,31 @@ body{width:100%;max-width:clamp(480px,70vw,800px);padding:clamp(10px,2vw,22px)}
 
 <div class="card" id="consentCard">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <h2 style="font-size:15.5px;margin:0">Patient Procedure & Data Consent</h2>
+    <h2 style="font-size:15.5px;margin:0">Synthetic room acknowledgement</h2>
     <span id="consentBadge" class="pill" style="font-size:11px;background:#fef3c7;color:#92400e">Awaiting Verification</span>
   </div>
-  <p style="font-size:12px;color:var(--muted);margin-bottom:12px">India DPDP Act 2023 & Ayushman Bharat Digital Mission (ABDM) Informed Verification.</p>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Paired-room demonstration acknowledgement. Do not send real patient data.</p>
   
   <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--text);margin-bottom:10px;cursor:pointer">
-    <input type="checkbox" id="chkAware" style="width:16px;height:16px;margin-top:2px" checked>
-    <span><b>I am aware of this procedure:</b> I understand the purpose, preparation, and scope of this endoscopic examination.</span>
+    <input type="checkbox" id="chkAware" style="width:16px;height:16px;margin-top:2px">
+    <span><b>I understand this demonstration:</b> It is a synthetic demo and must not include patient images or information.</span>
   </label>
 
   <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--text);margin-bottom:12px;cursor:pointer">
-    <input type="checkbox" id="chkDataSharing" style="width:16px;height:16px;margin-top:2px" checked>
-    <span><b>Data sharing verification:</b> I verify and consent to zero-PHI video streaming and de-identified clinical telemetry sharing for AI quality auditing and Federated Learning curation.</span>
+    <input type="checkbox" id="chkDataSharing" style="width:16px;height:16px;margin-top:2px">
+    <span><b>Data sharing verification:</b> I agree to send the synthetic demo feed to the paired room.</span>
   </label>
 
-  <button class="btn ok" id="btnVerifyConsent" onclick="submitPatientConsent()" style="margin-top:4px">Verify Patient Consent</button>
-  <div id="consentMsg" style="font-size:11.5px;margin-top:8px"></div>
+  <button class="btn ok" id="btnVerifyConsent" onclick="submitPatientConsent()" style="margin-top:4px">Record demo acknowledgement</button>
+  <p style="font-size:12px">The clinician records the synthetic demo acknowledgement in the Doctor HUD. This view can only show its status.</p><div id="consentMsg" style="font-size:11.5px;margin-top:8px"></div>
 </div>
 
 <div class="card">
   <h2 style="font-size:16px">Stream Source</h2>
   <button class="btn" onclick="startCamera()">Use Live Phone Camera</button>
+  <button class="btn ghost" type="button" onclick="stopCapture()">Stop capture</button>
   
-  <label style="display:block;margin-top:14px;font-size:12px;font-weight:500;color:var(--muted)">Cloud Demo Clips (Range/206 & OpenCV Fallback):</label>
+  <label style="display:block;margin-top:14px;font-size:12px;font-weight:500;color:var(--muted)">Cloud demo clip:</label>
   <div style="display:flex;gap:6px;margin-top:6px">
     <select id="cloudClipSel" style="flex:1"></select>
     <button class="btn ok" style="width:auto;margin:0" onclick="startCloudDemoVideo()">Stream Clip</button>
@@ -94,7 +89,7 @@ body{width:100%;max-width:clamp(480px,70vw,800px);padding:clamp(10px,2vw,22px)}
   
   <video id="vid" autoplay loop muted playsinline></video>
   <canvas id="cvs" style="display:none"></canvas>
-  <div id="txStat" class="stat">Waiting for stream source...</div>
+  <div id="txStat" class="stat" role="status">Waiting for a capture source. This page sends frames; check the Doctor HUD for actual inference or preview.</div>
 </div>
 
 <script>
@@ -129,23 +124,32 @@ function openModal(id){ const el=document.getElementById(id); if(el) el.style.di
 function closeModal(id){ const el=document.getElementById(id); if(el) el.style.display='none'; }
 initTheme();
 
-let ws=null, timer=null, sourceMode='live', sent=0;
+let ws=null, timer=null, sourceMode='live', sent=0, consentVerified=false, captureVersion=0, localClipURL=null;
 const params=new URLSearchParams(location.search);
 if(params.get('code')) codeIn.value=params.get('code');
 
-async function checkConsentStatus(code){
+async function checkConsentStatus(code, expectedSocket){
   try {
     const res = await fetch(`/api/v2/rooms/${code}/patient-consent`);
     if(res.ok){
       const d = await res.json();
-      updateConsentUi(d.patient_consent);
+      if(expectedSocket===ws&&ws?.readyState===1)updateConsentUi(d.patient_consent);
     }
   } catch(e){}
 }
 
 function updateConsentUi(c){
-  if(c && c.verified){
-    consentBadge.textContent = 'DPDP Verified · ' + (c.consent_id || 'DPDP-OK');
+  consentVerified=c?.verified===true;
+  if(!consentVerified){
+    consentBadge.textContent='Demo acknowledgement needed';
+    consentBadge.style.background='';consentBadge.style.color='';
+    chkAware.checked=chkDataSharing.checked=false;
+    chkAware.disabled=chkDataSharing.disabled=btnVerifyConsent.disabled=true;
+    btnVerifyConsent.textContent='Record demo acknowledgement';consentMsg.textContent='';
+    return;
+  }
+  if(consentVerified){
+    consentBadge.textContent = 'Demo acknowledgement · ' + (c.consent_id || 'DPDP-OK');
     consentBadge.style.background = '#d1fae5';
     consentBadge.style.color = '#065f46';
     chkAware.checked = true;
@@ -153,14 +157,14 @@ function updateConsentUi(c){
     chkAware.disabled = true;
     chkDataSharing.disabled = true;
     btnVerifyConsent.disabled = true;
-    btnVerifyConsent.textContent = 'Consent Verified & Active';
-    consentMsg.innerHTML = `<span style="color:var(--ok)">Verified under DPDP Act 2023 (${c.consent_id}). Zero-PHI streaming unlocked.</span>`;
+    btnVerifyConsent.textContent = 'Demo acknowledgement recorded';
+    consentMsg.textContent = 'Demo acknowledgement recorded. Camera or clip frame submission is available.';
   }
 }
 
 async function submitPatientConsent(){
   const code = codeIn.value.trim();
-  if(!code) return alert('Enter or pair a 6-digit room code first');
+  if(!/^\d{6}$/.test(code)||!ws||ws.readyState!==1) return alert('Pair a 6-digit room first');
   if(!chkAware.checked || !chkDataSharing.checked){
     return alert('Please verify both Procedure Awareness and Data Sharing consent to proceed.');
   }
@@ -172,39 +176,42 @@ async function submitPatientConsent(){
       body: JSON.stringify({
         aware_of_procedure: chkAware.checked,
         consent_data_sharing: chkDataSharing.checked,
-        patient_signature: 'PATIENT_VERIFIED',
+        patient_signature: 'SYNTHETIC_DEMO_ACKNOWLEDGED',
         language: 'en'
       })
     });
     const d = await res.json();
-    if(res.ok){
+    if(res.ok&&d.patient_consent?.verified===true){
       updateConsentUi(d.patient_consent);
       chakraFeedback.emit("success", "Patient consent verified");
     } else {
-      consentMsg.innerHTML = `<span style="color:#dc2626">Error: ${d.detail}</span>`;
+      consentMsg.textContent = 'Acknowledgement was not recorded: '+(typeof d.detail==='string'?d.detail:'request rejected');
     }
   } catch(e){
-    consentMsg.innerHTML = `<span style="color:#dc2626">Failed to record verification: ${e}</span>`;
+    consentMsg.textContent = 'Could not verify acknowledgement: '+e.message;
   }
 }
 
 function pair(){
-  const c=codeIn.value.trim(); if(c.length!==6) return alert('Enter the 6-digit code');
-  if(ws) ws.close();
+  const c=codeIn.value.trim(); if(!/^\d{6}$/.test(c)) return alert('Enter the 6-digit code');
+  stopCapture();
+  if(ws) {ws.onclose=null;ws.close();}
+  updateConsentUi(null);
   const proto=location.protocol==='https:'?'wss:':'ws:';
-  ws=new WebSocket(`${proto}//${location.host}/ws/v2/${c}/phone`);
-  ws.onopen=()=>{ chakraFeedback.emit("success","Phone connected"); 
+  const socket=new WebSocket(`${proto}//${location.host}/ws/v2/${c}/phone`);ws=socket;
+  socket.onopen=()=>{ if(ws!==socket)return; chakraFeedback.emit("success","Phone connected"); 
     const el=document.getElementById('status');
     if(el){ el.textContent='Paired to Room '+c+' · Ready to stream'; el.style.color='#059669'; }
-    checkConsentStatus(c);
+    checkConsentStatus(c,socket);
   };
-  ws.onmessage=(e)=>{
+  socket.onmessage=(e)=>{
+    if(ws!==socket)return;
     try {
       const m = JSON.parse(e.data);
       if(m.type==='patient_consent_updated') updateConsentUi(m.patient_consent);
     } catch(err){}
   };
-  ws.onclose=()=>{ chakraFeedback.emit("error","Phone disconnected"); 
+  socket.onclose=()=>{ if(ws!==socket)return;stopCapture(); updateConsentUi(null); chakraFeedback.emit("error","Phone disconnected"); 
     const el=document.getElementById('status');
     if(el){ el.textContent='Disconnected from room'; el.style.color='#d97706'; }
   };
@@ -215,54 +222,93 @@ async function loadClips(){
     cloudClipSel.innerHTML=d.videos.map(v=>`<option value="${v.name}" data-url="${v.stream_url}" data-fmt="${v.format}">${v.name} (${(v.size_bytes/1024).toFixed(0)} KB)</option>`).join('');
   }catch(e){}
 }
+function stopCapture(){
+  ++captureVersion;
+  if(timer){clearInterval(timer);timer=null;}
+  vid.pause();
+  vid.srcObject?.getTracks().forEach(track=>track.stop());
+  vid.srcObject=null;vid.removeAttribute('src');vid.load();
+  if(localClipURL){URL.revokeObjectURL(localClipURL);localClipURL=null;}
+  vid.style.display='none';sent=0;
+  txStat.textContent='Capture stopped. No frames are being sent.';
+  return txStat.textContent;
+}
+function mayCapture(){
+  if(ws?.readyState===1&&consentVerified)return true;
+  txStat.textContent='Pair a room and record the synthetic demo acknowledgement first.';return false;
+}
 async function startCloudDemoVideo(){
+  if(!mayCapture())return;
   const opt=cloudClipSel.options[cloudClipSel.selectedIndex]; if(!opt) return;
   const name=opt.value, fmt=opt.getAttribute('data-fmt'), url=opt.getAttribute('data-url');
+  stopCapture();const version=captureVersion;
   sourceMode='cloud_demo:'+name;
   if(fmt==='avi'){
-    txStat.textContent=`Streaming ${name} via OpenCV frame-extract fallback...`;
+    txStat.textContent=`Loading a single still from ${name}…`;
     vid.style.display='none';
     const img=new Image();
     img.crossOrigin='anonymous';
-    img.src=`/api/v2/demo-videos/${name}/frame?idx=0`;
+    img.onerror=()=>{if(version===captureVersion)txStat.textContent='The cloud demo still could not be loaded.';};
     img.onload=()=>{
+      if(version!==captureVersion||!mayCapture())return;
       cvs.width=480; cvs.height=Math.round(480*(img.height/img.width||0.75));
       cvs.getContext('2d').drawImage(img,0,0,cvs.width,cvs.height);
       if(timer) clearInterval(timer);
       timer=setInterval(()=>{
-        if(!ws||ws.readyState!==1) return;
+        if(!ws||ws.readyState!==1||!consentVerified) return;
         ws.send(JSON.stringify({type:'frame',source:sourceMode,image_b64:cvs.toDataURL('image/jpeg',0.6)}));
-        sent++; txStat.textContent=`Streaming ${name} (OpenCV fallback) · Frames sent: ${sent}`;
+        sent++; txStat.textContent=`Repeating one still from ${name} · Frames sent: ${sent}`;
       },260);
     };
+    img.src=`/api/v2/demo-videos/${encodeURIComponent(name)}/frame?idx=0`;
   } else {
     vid.style.display='block';
-    vid.srcObject=null; vid.src=url; await vid.play(); beginLoop();
+    try{txStat.textContent='Opening selected demo clip…';vid.src=url; await vid.play(); if(version===captureVersion&&mayCapture()){beginLoop();txStat.textContent='Demo clip playing. Waiting for the first frame.';}}
+    catch(e){if(version===captureVersion)txStat.textContent='The selected demo clip could not play.';}
   }
 }
 async function startCamera(){
+  if(!mayCapture())return;
+  stopCapture();const version=captureVersion;
   sourceMode='camera';
+  const playCamera=async(stream)=>{
+    if(version!==captureVersion||!mayCapture()){stream.getTracks().forEach(track=>track.stop());return;}
+    vid.style.display='block';vid.srcObject=stream;
+    try{await vid.play();if(version===captureVersion)beginLoop();}
+    catch(e){stream.getTracks().forEach(track=>track.stop());if(version===captureVersion)vid.srcObject=null;throw e;}
+  };
   try{
     const devices=await navigator.mediaDevices.enumerateDevices();
+    if(version!==captureVersion)return;
     const videoDevices=devices.filter(d=>d.kind==='videoinput'&&!d.label.toLowerCase().includes('obs virtual'));
     const deviceId=videoDevices.length?videoDevices[0].deviceId:undefined;
     const constraints={video:deviceId?{deviceId:{exact:deviceId},facingMode:'environment'}:{facingMode:'environment'},audio:false};
     const stream=await navigator.mediaDevices.getUserMedia(constraints);
-    vid.style.display='block'; vid.srcObject=stream; await vid.play(); beginLoop();
+    await playCamera(stream);
   }catch(e){
-    const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
-    vid.style.display='block'; vid.srcObject=stream; await vid.play(); beginLoop();
+    if(version!==captureVersion)return;
+    if(!navigator.mediaDevices?.getUserMedia||['NotAllowedError','SecurityError'].includes(e?.name)){
+      txStat.textContent='Camera unavailable or permission denied. Select a synthetic clip instead; no sample was started.';
+      return;
+    }
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+      await playCamera(stream);
+    }catch(err){if(version===captureVersion)txStat.textContent='Camera could not start. Select a synthetic clip instead; no sample was started.';}
   }
 }
-function startUploadedVideo(inp){
+async function startUploadedVideo(inp){
+  if(!mayCapture())return;
   const f=inp.files[0]; if(!f) return;
-  sourceMode='simulated_live_video';
-  vid.style.display='block'; vid.srcObject=null; vid.src=URL.createObjectURL(f); vid.play(); beginLoop();
+  stopCapture();const version=captureVersion;sourceMode='simulated_live_video';
+  vid.style.display='block';localClipURL=URL.createObjectURL(f);vid.src=localClipURL;
+  try{await vid.play();if(version===captureVersion&&mayCapture())beginLoop();}
+  catch(e){if(version===captureVersion)txStat.textContent='The selected local clip could not play.';}
 }
 function beginLoop(){
   if(timer) clearInterval(timer);
   timer=setInterval(()=>{
-    if(!ws||ws.readyState!==1||!vid.videoWidth) return;
+    if(!ws||ws.readyState!==1||!consentVerified||!vid.videoWidth) return;
     const w=480, h=Math.round(480*(vid.videoHeight/vid.videoWidth));
     cvs.width=w; cvs.height=h;
     cvs.getContext('2d').drawImage(vid,0,0,w,h);
@@ -271,7 +317,7 @@ function beginLoop(){
   },260);
 }
 loadClips();
-if(codeIn.value.length===6) { pair(); checkConsentStatus(codeIn.value.trim()); }
+if(codeIn.value.length===6) pair();
 </script>
 
 <footer class="clinical-footer">
@@ -316,4 +362,28 @@ if(codeIn.value.length===6) { pair(); checkConsentStatus(codeIn.value.trim()); }
     <button class="btn" style="margin-top:14px" onclick="closeModal('termsModal')">Close</button>
   </div>
 </div>
+
+<script src="/v2/assets/voice-controls.js"></script>
+<script>
+if(window.ChakraVoice){
+  function choosePhoneClip(step){
+    const select=document.getElementById('cloudClipSel');
+    if(!select?.options.length)throw new Error('No cloud demo clips are available.');
+    select.selectedIndex=step===0?0:(select.selectedIndex+1)%select.options.length;
+    return 'Selected '+select.options[select.selectedIndex].text+'. No capture was started.';
+  }
+  ChakraVoice.mount({context:()=>JSON.stringify([codeIn.value.trim(),cloudClipSel.value,consentVerified,ws?.readyState]),commands:[
+    {phrase:'show pairing',description:'Focus the room-code field.',run:()=>{document.getElementById('codeIn').focus();return 'Room-code field focused.';}},
+    {phrase:'pair entered room',description:'Pair the six-digit room code already entered, after confirmation.',confirm:true,run:()=>{if(!/^\d{6}$/.test(document.getElementById('codeIn').value.trim()))throw new Error('Enter a six-digit code first.');pair();return 'Pairing requested. Wait for the connection status.';}},
+    {phrase:'read connection status',description:'Read the displayed connection state.',run:()=>document.getElementById('status').textContent},
+    {phrase:'show demo clips',description:'Focus the demo clip selector.',run:()=>{document.getElementById('cloudClipSel').focus();return 'Demo clip selector focused.';}},
+    {phrase:'select first demo clip',description:'Select the first available synthetic cloud clip.',run:()=>choosePhoneClip(0)},
+    {phrase:'select next demo clip',description:'Move to the next cloud clip without streaming it.',run:()=>choosePhoneClip(1)},
+    {phrase:'stream selected demo clip',description:'Request the selected demo clip after confirmation and a separate manual room acknowledgement. Never starts the camera.',confirm:true,run:async()=>{if(!mayCapture())throw new Error(document.getElementById('txStat').textContent);if(document.getElementById('cloudClipSel').value!=='synthetic_chakra_test_signal.mp4')return 'The voice shortcut is limited to the generated synthetic test clip.';await startCloudDemoVideo();return document.getElementById('txStat').textContent;}},
+    {phrase:'stop capture',description:'Stop frame transmission and release the camera or clip.',run:stopCapture},
+    {phrase:'read capture status',description:'Read the displayed capture state.',run:()=>document.getElementById('txStat').textContent}
+  ]});
+}
+</script>
 </body></html>
+
