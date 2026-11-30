@@ -4,6 +4,7 @@ on:
     branches: [wispr-round2-reviewer, chakra-v2-report-fix]
 permissions:
   contents: read
+  statuses: write
 jobs:
   reviewer:
     runs-on: ubuntu-latest
@@ -34,3 +35,14 @@ jobs:
           /tmp/chakra-browser/bin/python tests/check_guest_browser.py
       - if: always()
         run: docker compose logs judge; docker compose down
+      - name: Record Docker report regression result on this commit
+        if: ${{ always() && github.ref_name == 'chakra-v2-report-fix' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          state=failure
+          if [ "$JOB_STATUS" = success ]; then state=success; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state="$state" -f context="CHAKRA / Docker report regression" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
