@@ -106,6 +106,9 @@ with sync_playwright() as p:
     doctor.get_by_role("button",name="End Procedure & Generate Report").click()
     expect(doctor.locator("#repBody")).to_contain_text("PRELIMINARY")
     expect(doctor.locator("#repBody")).to_contain_text("PENDING_HISTOPATHOLOGY")
+    expect(doctor.locator("#repBody")).to_contain_text("Trainee observations")
+    expect(doctor.locator("#repBody")).to_contain_text("8 millimeters observation in sigmoid.")
+    expect(doctor.locator("#repBody")).to_contain_text("Sigmoid colon · 8 mm · Typed or pasted text")
     expect(doctor.locator("#signBtn")).to_be_disabled()
     resp=context.request.post(BASE+f"/api/v2/rooms/{code}/signoff",headers={"Origin":BASE},data={"hitl_attested":True})
     assert resp.status==403

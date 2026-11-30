@@ -99,4 +99,40 @@ def test_report_remains_unsigned_and_warehouse_is_disabled(reviewer):
         assert note["parsed"]["suspected_location"] == "Sigmoid colon" and note["parsed"]["suspected_size_mm"] == 8
         draft=c.post(path+"/end-report",headers=ORIGIN).json()["report"]
         assert draft["status"] == "PRELIMINARY" and draft["pathology_status"] == "PENDING_HISTOPATHOLOGY"
+        assert draft["bbps"]["total"] == 7
+        assert draft["confirmed_observations"] == [{
+            "text": "BBPS right 2 transverse 3 left 2; 8 millimeters observation in sigmoid.",
+            "site": "Sigmoid colon", "size_mm": 8, "input_source": "manual_text",
+            "parser": "local_regex", "needs_review": False,
+        }]
         assert c.post(path+"/signoff",headers=ORIGIN,json={"hitl_attested":True}).status_code == 403
+
+@pytest.mark.parametrize("text,expected_site,expected_mm,needs_review", [
+    ("8 millimetres in the sigmoid", "Sigmoid colon", 8, False),
+    ("11 mm observation in descending colon", "Descending colon", 11, False),
+    ("An 8 millimeter lesion in sigmoid, correction, 16 millimeters.", None, None, True),
+])
+def test_confirmed_observation_is_preserved_in_report(reviewer, text, expected_site, expected_mm, needs_review):
+    with connect(reviewer) as c:
+        assert login(c).status_code == 303
+        room = create_room(c)
+        path = f"/api/v2/rooms/{room}"
+        assert c.post(path+"/patient-consent", headers=ORIGIN, json={
+            "aware_of_procedure": True, "consent_data_sharing": True,
+        }).status_code == 200
+        assert c.post(path+"/doctor-start", headers=ORIGIN).status_code == 200
+        saved = c.post(path+"/voice-note", headers=ORIGIN, json={
+            "input_source": "manual_text", "transcript": text,
+        })
+        assert saved.status_code == 200
+        assert saved.json()["parsed"]["suspected_size_mm"] == expected_mm
+        response = c.post(path+"/end-report", headers=ORIGIN)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["findings"] == []
+        assert data["report"]["confirmed_observations"] == [{
+            "text": text, "site": expected_site, "size_mm": expected_mm,
+            "input_source": "manual_text", "parser": "local_regex", "needs_review": needs_review,
+        }]
+        assert "No reviewed candidates" in data["report"]["narrative"]["findings_summary"]
+        assert c.post(path+"/end-report", headers=ORIGIN).json()["report"] == data["report"]

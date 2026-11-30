@@ -517,6 +517,7 @@ def create_room():
         "in_flight": False,
         "findings": [],
         "voice_notes": [],
+        "confirmed_observations": [],
         "suspected_location": None,
         "max_mm": None,
         "revision": 0,
@@ -652,6 +653,14 @@ async def add_voice_note(code: str, req: VoiceNoteReq):
     if parsed.get("suspected_size_mm"): r["max_mm"] = float(parsed["suspected_size_mm"])
     r["voice_notes"].append(parsed["clinical_note"])
     r.setdefault("voice_note_provenance", []).append({"input_source": req.input_source, "parser": parsed.get("parser")})
+    r.setdefault("confirmed_observations", []).append({
+        "text": parsed["clinical_note"],
+        "site": parsed.get("suspected_location"),
+        "size_mm": parsed.get("suspected_size_mm"),
+        "input_source": req.input_source,
+        "parser": parsed.get("parser"),
+        "needs_review": parsed.get("observation_needs_review", False),
+    })
     await _broadcast(code, ["admin", "doctor"], {
         "type": "voice_parsed", "parsed": parsed, "bbps_scores": r["bbps_scores"],
         "suspected_location": r["suspected_location"], "voice_notes": r["voice_notes"]
@@ -761,6 +770,7 @@ async def end_and_generate_report(code: str):
         "withdrawal_time_seconds":None, "recorded_procedure_duration_seconds":r["withdrawal_sec"], "bbps_scores":dict(r["bbps_scores"]),
         "approved_findings":[{k:v for k,v in f.items() if k!="thumb_b64"} for f in approved],
         "voice_notes":list(r["voice_notes"]), "voice_note_provenance":list(r.get("voice_note_provenance",[])),
+        "confirmed_observations": [dict(note) for note in r.get("confirmed_observations", [])],
         "max_mm":r.get("max_mm"), "latency_ms":mean_lat,
         "edge_model":r.get("observed_model"), "evidence_gcs_uri":None,
     }

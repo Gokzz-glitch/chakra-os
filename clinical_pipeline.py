@@ -116,6 +116,12 @@ _SIZE = re.compile(
     + r")\s*(mm|millimet(?:er|re)s?)\b",
     re.I,
 )
+# Accept an exact measurement-and-site shorthand without a finding noun.
+# Match the whole clause to avoid inferring a finding from equipment or other prose.
+_OBSERVATION_SHORTHAND = re.compile(
+    _SIZE.pattern + r"\s+in\s+(?:the\s+)?(" + _SITE_PATTERN.pattern + r")\s*", re.I
+)
+_OBSERVATION_CORRECTION = re.compile(r"\b(?:correction|i mean|make that|rather than)\b", re.I)
 _OTHER_UNIT = re.compile(
     r"(?:\b|(?<=\d))(?:cm|centimet(?:er|re)s?|m|met(?:er|re)s?|inches?|mmhg|"
     r"ml|millilit(?:er|re)s?|microns?|micromet(?:er|re)s?|kg|mg|g|grams?|kilograms?)\b",
@@ -196,7 +202,12 @@ def _parse_local_voice(clean: str) -> Dict[str, Any]:
         observations = " ; ".join(clause for clause in re.split(r"[,;.!?]", clean) if not re.search(r"\bBBPS\b", clause, re.I))
 
     clauses = re.split(r";|(?<!\d)[,.!?]|[,!?](?!\d)|\.(?=\s|$)|[\r\n]", observations)
-    cited = [index for index, clause in enumerate(clauses) if _FINDING.search(clause)]
+    cited = [index for index, clause in enumerate(clauses)
+             if _FINDING.search(clause) or _OBSERVATION_SHORTHAND.fullmatch(clause.strip())]
+    if cited and _OBSERVATION_CORRECTION.search(observations):
+        # Keep the reviewed wording but do not parse the pre-correction value as final.
+        data["observation_needs_review"] = True
+        return data
     if len(cited) == 1:
         index = cited[0]
         finding = clauses[index]
@@ -319,6 +330,32 @@ def synthesize_discharge_audio(text: str, voice_name: str = "Kore") -> Dict[str,
             last_err = str(e)
     return {"error": last_err or "audio_unavailable"}
 
+def _report_confirmed_observations(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Copy reviewed note evidence into the report without promoting it to a detector finding."""
+    records = payload.get("confirmed_observations")
+    if not isinstance(records, list):
+        return []
+    output = []
+    for record in records[:100]:
+        if not isinstance(record, dict) or not isinstance(record.get("text"), str):
+            continue
+        text = scrub_phi(record["text"][:2000]).strip()
+        if not text:
+            continue
+        source = record.get("input_source")
+        parser = record.get("parser")
+        needs_review = record.get("needs_review") is True
+        output.append({
+            "text": text,
+            "site": None if needs_review else _normalize_location(record.get("site")),
+            "size_mm": None if needs_review else _verified_number(record.get("size_mm")),
+            "input_source": source if source in ("manual_text", "browser_dictation", "sample") else None,
+            "parser": parser if parser in ("local_regex", "vertex") else None,
+            "needs_review": needs_review,
+        })
+    return output
+
+
 def build_clinical_report(payload: Dict[str, Any], hitl_approved: bool = False) -> Dict[str, Any]:
     raw_bbps = payload.get("bbps_scores")
     if not isinstance(raw_bbps, dict):
@@ -403,6 +440,7 @@ def build_clinical_report(payload: Dict[str, Any], hitl_approved: bool = False) 
         "bbps": {"total": sum(bbps.values()) if bbps_ok is not None else None, "adequate": bbps_ok, "reason": bbps_reason, **bbps},
         "surveillance": {"years": None, "rationale": surv_reason, "provisional": True},
         "narrative": ai.model_dump(),
+        "confirmed_observations": _report_confirmed_observations(payload),
         "abdm_fhir_r4": {
             "resourceType": "DiagnosticReport",
             "id": payload["procedure_id"],

@@ -1,7 +1,7 @@
 name: Docker Compose smoke
 on:
   push:
-    branches: [wispr-round2-reviewer]
+    branches: [wispr-round2-reviewer, chakra-v2-report-fix]
 permissions:
   contents: read
 jobs:
@@ -22,5 +22,15 @@ jobs:
           curl -fsS -b cookie http://127.0.0.1:8080/ | grep -q 'Try the guest workflow'
           curl -fsS http://127.0.0.1:8080/logo.png | cmp - static/logo.png
           docker compose ps
+      - name: Verify confirmed observations survive in the Dockerized guest report
+        run: python3 tests/check_report_roundtrip_http.py
+      - name: Verify the observations are visible in the browser
+        env:
+          CHAKRA_GUEST_URL: http://127.0.0.1:8080
+        run: |
+          python3 -m venv /tmp/chakra-browser
+          /tmp/chakra-browser/bin/pip -q install playwright
+          /tmp/chakra-browser/bin/playwright install --with-deps chromium
+          /tmp/chakra-browser/bin/python tests/check_guest_browser.py
       - if: always()
         run: docker compose logs judge; docker compose down

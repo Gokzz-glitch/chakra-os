@@ -75,6 +75,9 @@ def set_vertex(monkeypatch, value):
     ("Candidate 6 cm and 7 mm in sigmoid.", (None, None, None), "Sigmoid colon", None),
     ("Candidate 6mm in rectum or sigmoid.", (None, None, None), None, None),
     ("Candidate 6mm in rectum; lesion 7 mm in sigmoid.", (None, None, None), None, None),
+    ("8 millimetres in the sigmoid", (None, None, None), "Sigmoid colon", 8),
+    ("Scope diameter 8 millimetres in the sigmoid", (None, None, None), None, None),
+    ("8 millimetres in the sigmoid, correction, 16 mm", (None, None, None), None, None),
 ])
 def test_explicit_lexical_evidence(monkeypatch, text, scores, site, size):
     set_vertex(monkeypatch, None)

@@ -430,6 +430,20 @@ function renderReport(report){
   reportField('Consent record',report.patient_consent?.verified?(report.patient_consent.consent_id||'Verified in room'):'No verified room record');
   reportField('Provisional surveillance',Number.isFinite(report.surveillance?.years)?`${report.surveillance.years} yr (clinician review required)`:null);
   reportField('Clinical summary',n.findings_summary);
+  const observations=Array.isArray(report.confirmed_observations)?report.confirmed_observations:[];
+  const heading=document.createElement('h3');
+  heading.textContent='Trainee observations';
+  repBody.append(heading);
+  if(!observations.length) reportField('Notes','No confirmed observations recorded.');
+  const sourceLabels={manual_text:'Typed or pasted text',browser_dictation:'Browser dictation',sample:'Sample note'};
+  observations.forEach((observation,index)=>{
+    const source=sourceLabels[observation.input_source]||'Not recorded';
+    const size=Number.isFinite(observation.size_mm)?observation.size_mm+' mm':'Not established';
+    const site=observation.site||'Not established';
+    reportField('Observation '+(index+1),observation.text);
+    reportField('Recorded detail',site+' · '+size+' · '+source);
+    if(observation.needs_review) reportField('Needs review','Correction detected. Check the confirmed wording; no size or site was assigned.');
+  });
   reportField('English discharge draft',n.patient_discharge_english);
   reportField('Tamil discharge draft',n.patient_discharge_tamil);
   reportField('Red-flag precautions',n.red_flag_precautions_english);
