@@ -17,6 +17,9 @@ jobs:
           test -s .env.example
           grep -Fx 'ENV=development' .env.example
           grep -Fx 'CHAKRA_VOICE_DEMO_ENABLED=1' .env.example
+          for key in PYTHONPATH PYTHONDONTWRITEBYTECODE K_SERVICE GOOGLE_CLOUD_PROJECT GCS_BUCKET IAP_AUDIENCE IAP_ACCESS_BUCKET VERTEX_LOCATION GEMINI_MODEL TTS_MODEL VISION_URL; do
+            grep -Eq "^(# )?${key}=.+" .env.example
+          done
           test ! -e .env
       - name: Build and start the exact reviewer commit
         run: docker compose up --build --wait --wait-timeout 90

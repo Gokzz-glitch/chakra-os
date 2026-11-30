@@ -38,10 +38,11 @@ If testing natively rather than through Compose, stay on loopback:
 
     PYTHONPATH=.:tests CHAKRA_VOICE_DEMO_ENABLED=1 ENV=development python -m uvicorn guest_review:app --no-proxy-headers --host 127.0.0.1 --port 8080
 
-No API keys, Google Cloud account, model weights, or externally supplied environment variables are required. Compose sets `ENV=development`, `CHAKRA_VOICE_DEMO_ENABLED=1`, `PYTHONPATH`, and `PYTHONDONTWRITEBYTECODE` inside the container. Optional cloud settings in the underlying app (`GOOGLE_CLOUD_PROJECT`, `GCS_BUCKET`, `IAP_AUDIENCE`, `IAP_ACCESS_BUCKET`, `VERTEX_LOCATION`, `GEMINI_MODEL`, `TTS_MODEL`, and `VISION_URL`) are not used by the reviewer. Do not set cloud credentials. Do not use the underlying test adapter as a service entry point.
+The root [environment example](.env.example) documents the local defaults and optional settings. Do not copy it to `.env` for the reviewer. No API keys, Google Cloud account, model weights, or externally supplied environment variables are required. Compose sets `ENV=development`, `CHAKRA_VOICE_DEMO_ENABLED=1`, `PYTHONPATH`, and `PYTHONDONTWRITEBYTECODE` inside the container. Optional cloud settings in the underlying app (`GOOGLE_CLOUD_PROJECT`, `GCS_BUCKET`, `IAP_AUDIENCE`, `IAP_ACCESS_BUCKET`, `VERTEX_LOCATION`, `GEMINI_MODEL`, `TTS_MODEL`, and `VISION_URL`) are not used by the reviewer. Do not set cloud credentials. Do not use the underlying test adapter as a service entry point.
 
 ---
 
 ### Submission
-- [Idea deck (PDF)](docs/CHAKRA-V2-Pitch.pdf)
+- [Final pitch PDF](https://drive.google.com/file/d/1dMpnXeKo1ZdtTTkl_cgH_X1zS1Us28oZ/view) and [submission checklist](https://drive.google.com/file/d/1WOP25R0WR-vWSBhDr5gaFo_vBDOoCtFy/view). The older PDF under `docs/` is historical and is not the submission deck.
+- [Demo video](https://youtu.be/CsNzMcH3WzA). The current video demonstrates reviewed typed input, not physical-microphone use or Wispr Flow during development.
 - This reviewer is an isolated skills-lab prototype. It does not contain patient recordings, private evaluation results, or clinical detector weights.
