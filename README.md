@@ -1,5 +1,25 @@
 # CHAKRA GI Clinical OS (V2)
 
+## Scaler × Wispr Flow: start the CHAKRA V2 reviewer
+
+The default branch documents the broader project. This quick start checks out the **exact tested Round 2 revision** in a new folder, without changing your current checkout. Prerequisites: Git and a running Docker Engine with Docker Compose v2. No `.env`, API keys, or cloud account needed.
+
+**Windows PowerShell (one line):**
+```powershell
+git clone --branch chakra-v2-round2-compliance https://github.com/Gokzz-glitch/chakra-os.git chakra-round2-reviewer; if ($LASTEXITCODE -eq 0) { git -C chakra-round2-reviewer checkout --detach de3cc075f28629995ea847d3f737b3b88e68e8a6; if ($LASTEXITCODE -eq 0) { docker compose -f ./chakra-round2-reviewer/docker-compose.yml up --build } }
+```
+
+**macOS/Linux (one line):**
+```bash
+git clone --branch chakra-v2-round2-compliance https://github.com/Gokzz-glitch/chakra-os.git chakra-round2-reviewer && git -C chakra-round2-reviewer checkout --detach de3cc075f28629995ea847d3f737b3b88e68e8a6 && docker compose -f ./chakra-round2-reviewer/docker-compose.yml up --build
+```
+
+Once ready, open [the local reviewer](http://127.0.0.1:8080/login). Demo sign-in: `guest` / `chakra-demo`. Use fictional data only. The reviewer is loopback-only; do not expose it publicly.
+
+[Exact reviewer source and walkthrough](https://github.com/Gokzz-glitch/chakra-os/tree/de3cc075f28629995ea847d3f737b3b88e68e8a6) · [Passing reviewer CI](https://github.com/Gokzz-glitch/chakra-os/actions/runs/46467638101) · [Separate hosted synthetic jury demo](https://chakra-jury-m7s24zsk6q-el.a.run.app/v2/doctor)
+
+---
+
 **Scope-Agnostic Endoscopy Reporting & Quality Audit OS with Adjunctive Real-Time Polyp CADe**  
 *Built for the Google Cloud & Vertex AI Buildathon on Project `girpolypposframesrealcolon`*
 
