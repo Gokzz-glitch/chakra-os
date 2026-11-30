@@ -1,7 +1,7 @@
 name: Docker Compose smoke
 on:
   push:
-    branches: [wispr-round2-reviewer, chakra-v2-report-fix, chakra-v2-review-hardening]
+    branches: [wispr-round2-reviewer, chakra-v2-report-fix, chakra-v2-review-hardening, chakra-v2-round2-compliance]
 permissions:
   contents: read
   statuses: write
@@ -11,6 +11,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Verify the example is present and no local configuration is needed
+        if: ${{ github.ref_name == 'chakra-v2-round2-compliance' }}
+        run: |
+          test -s .env.example
+          grep -Fx 'ENV=development' .env.example
+          grep -Fx 'CHAKRA_VOICE_DEMO_ENABLED=1' .env.example
+          test ! -e .env
       - name: Build and start the exact reviewer commit
         run: docker compose up --build --wait --wait-timeout 90
       - name: Verify guest sign-in and local-only mode
@@ -44,7 +51,7 @@ jobs:
       - if: always()
         run: docker compose logs judge; docker compose down
       - name: Record Docker report regression result on this commit
-        if: ${{ always() && (github.ref_name == 'chakra-v2-report-fix' || github.ref_name == 'chakra-v2-review-hardening') }}
+        if: ${{ always() && (github.ref_name == 'chakra-v2-report-fix' || github.ref_name == 'chakra-v2-review-hardening' || github.ref_name == 'chakra-v2-round2-compliance') }}
         env:
           GH_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}
