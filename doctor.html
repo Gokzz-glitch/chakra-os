@@ -60,7 +60,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
 #noteDraft{display:block;width:100%;min-height:94px;resize:vertical;margin:.5rem 0;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}
 .note-actions{display:flex;gap:6px;flex-wrap:wrap}.note-actions .btn{width:auto;min-height:36px}.note-provenance,.clinical-state{color:var(--muted);font-size:12px;overflow-wrap:anywhere;margin:.6rem 0}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-</style><script src="/v2/assets/operation-feedback.js"></script></head><body>
+</style><script src="/v2/assets/operation-feedback.js"></script></head><body data-chakra-mode="standard">
 <header class="hdr">
   <div style="display:flex;align-items:center;gap:12px">
     <img class="chakra-logo" src="/logo.png" width="38" height="38" alt="">
@@ -142,6 +142,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
         <button id="clearNoteBtn" type="button" class="btn ghost" onclick="clearNote()" disabled>Clear draft</button>
       </div>
       <div id="voiceLog" role="status" aria-live="polite" class="note-provenance">No note submitted.</div>
+      <div id="noteReview" class="note-provenance" aria-label="Observations needing review" hidden></div>
     </div>
 
     <button id="endBtn" class="btn end" onclick="endAndReport()" disabled>End Procedure & Generate Report</button>
@@ -167,7 +168,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
     </div>
     <p id="reportState" role="status" aria-live="polite" class="clinical-state"></p>
     <div id="repBody" style="font-size:13px;line-height:1.55"></div>
-    <div style="display:flex;gap:8px;margin:14px 0">
+    <p id="guestAudioNotice" class="note-provenance" hidden>Audio read-back and report sign-off are unavailable in the local guest demo. Written drafts are shown above.</p>
+    <div id="readBackControls" style="display:flex;gap:8px;margin:14px 0">
       <button class="btn ghost" style="display:inline-flex;align-items:center;gap:6px" onclick="playTts('en')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Speak English discharge</span></button>
       <button class="btn ghost" style="display:inline-flex;align-items:center;gap:6px" onclick="playTts('ta')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Speak Tamil discharge</span></button>
     </div>
@@ -212,6 +214,10 @@ let code='', ws=null, timer=null, sec=0, lastReport=null;
 let voiceRoomPatientLabel=null;
 let rec=null, draftSource='manual_text', noteBusy=false, signing=false, signed=false, endBusy=false, verifiedConsent=false, procedureOpen=false, ambiguousCommit=false, consentBusy=false;
 const sampleNote='BBPS right 3 transverse 3 left 2, 7mm sessile candidate in cecum, cold snare planned';
+const localGuest=document.body.dataset.chakraMode==='local-guest';
+if(localGuest){readBackControls.style.display='none';guestAudioNotice.hidden=false;}
+const pendingObservations=new Map();
+let clarificationId=null;
 const sources={browser_dictation:'browser dictation',manual_text:'typed or pasted text',sample:'sample text'};
 const parsers={vertex:'Vertex AI',local_regex:'local rules'};
 const parseFailure=(d,r)=>typeof d?.detail==='string'?d.detail:`Request failed (HTTP ${r.status}).`;
@@ -258,11 +264,37 @@ function syncDraft(){
   saveNoteBtn.disabled=!/^\d{6}$/.test(code)||!procedureOpen||!noteDraft.value.trim()||noteBusy||Boolean(rec);
   clearNoteBtn.disabled=!noteDraft.value||noteBusy||Boolean(rec);
   noteDraft.readOnly=noteBusy;
+  saveNoteBtn.textContent=clarificationId?'Save clarified observation':'Confirm & save note';
+  micBtn.disabled=Boolean(clarificationId);
 }
 function clearNote(){
   if(noteBusy||rec) return;
-  noteDraft.value='';draftSource='manual_text';syncDraft();
+  noteDraft.value='';draftSource='manual_text';clarificationId=null;syncDraft();
   voiceLog.textContent='Draft cleared. No note was submitted.';
+}
+function renderPendingObservations(){
+  noteReview.replaceChildren();
+  noteReview.hidden=!pendingObservations.size;
+  pendingObservations.forEach((observation,id)=>{
+    const entry=document.createElement('div'), desc=document.createElement('p');
+    desc.textContent=(observation.followup
+      ? 'Unlinked correction: no earlier note was changed. Compare the wording against the case before using earlier values. '
+      : 'Needs review: no size or site was assigned. ')+observation.text;
+    entry.append(desc);
+    if(!observation.followup&&procedureOpen){
+      const action=document.createElement('button');
+      action.type='button';action.className='btn ghost';action.textContent='Clarify this observation';
+      action.onclick=()=>{
+        if(noteBusy||rec) return;
+        if(noteDraft.value.trim()&&!confirm('Replace the current draft to clarify this observation?')) return;
+        clarificationId=id;noteDraft.value=observation.text;draftSource='manual_text';syncDraft();
+        voiceLog.textContent='Enter one exact size and site, such as “16 mm in the sigmoid,” then save the clarification.';
+        noteDraft.focus();noteDraft.select();
+      };
+      entry.append(action);
+    }
+    noteReview.append(entry);
+  });
 }
 function showParsed(m){
   const parsed=m?.parsed;
@@ -273,7 +305,19 @@ function showParsed(m){
   if(m.suspected_location||parsed.suspected_location)
     tLoc.textContent=String(m.suspected_location||parsed.suspected_location);
   const src=parsed.input_source||m.input_source; const label=parsers[parsed.parser]||'parser not reported';
-  voiceLog.textContent=`Saved · ${sources[src]||'input source not reported'} · ${label}: ${parsed.clinical_note}`;
+  const id=parsed.observation_id;
+  if(id&&parsed.observation_needs_review===true)
+    pendingObservations.set(id,{text:parsed.clinical_note,followup:parsed.observation_followup===true});
+  if(id&&parsed.observation_clarified===true) pendingObservations.delete(id);
+  renderPendingObservations();
+  if(parsed.observation_needs_review===true){
+    voiceLog.textContent=parsed.observation_followup
+      ? 'Saved for review as an unlinked correction. No earlier observation was changed.'
+      : 'Saved for review. Size and site were withheld. Confirm the intended size and site before ending.';
+  }else{
+    const action=parsed.observation_clarified?'Clarification saved':'Saved';
+    voiceLog.textContent=`${action} · ${sources[src]||'input source not reported'} · ${label}: ${parsed.clinical_note}`;
+  }
   return true;
 }
 function showFrame(m){
@@ -311,6 +355,10 @@ async function connect(){
   }
   voiceRoomPatientLabel=r.patient_label||null;
   procedureOpen=r.doctor_started===true;
+  pendingObservations.clear();
+  for(const item of r.confirmed_observations||[]) if(item.id&&item.needs_review===true)
+    pendingObservations.set(item.id,item);
+  renderPendingObservations();
   if(procedureOpen||r.started_ts) endBtn.disabled=false;
   syncDraft();
   pAnon.textContent=r.patient_anonymized_id; pId.textContent=r.procedure_id; pDoc.textContent=r.endoscopist_id;
@@ -371,7 +419,7 @@ async function rev(id,dec){
   }catch(e){voiceLog.textContent='Finding review not saved: '+e.message;}
 }
 function stageSample(){
-  if(noteBusy||rec) return;
+  if(noteBusy||rec||clarificationId) return;
   if(noteDraft.value.trim()&&!confirm('Replace the current draft with sample text?')) return;
   noteDraft.value=sampleNote;draftSource='sample';syncDraft();noteDraft.focus();
   voiceLog.textContent='Sample loaded. It has not been submitted.';
@@ -401,15 +449,17 @@ async function postVoice(){
   if(!/^\d{6}$/.test(code)||!procedureOpen||!transcript||noteBusy||rec) return;
   noteBusy=true;syncDraft();voiceLog.textContent='Saving the reviewed note…';
   try{
-    const d=await requestClinical(`/api/v2/rooms/${code}/voice-note`,postJSON({transcript,input_source:draftSource}));
+    const body={transcript,input_source:draftSource};
+    if(clarificationId) body.clarify_observation_id=clarificationId;
+    const d=await requestClinical(`/api/v2/rooms/${code}/voice-note`,postJSON(body));
     if(!showParsed(d)) throw new Error('No parsed note receipt was returned.');
-    noteDraft.value='';draftSource='manual_text';
+    noteDraft.value='';draftSource='manual_text';clarificationId=null;
   }catch(e){voiceLog.textContent='Could not verify note save: '+e.message+' The review draft is still here.';}
   finally{noteBusy=false;syncDraft();}
 }
 function syncReportActions(){
-  hitlChk.disabled=!lastReport||signing||signed||ambiguousCommit;
-  signBtn.disabled=!lastReport||!hitlChk.checked||signing||signed||ambiguousCommit;
+  hitlChk.disabled=localGuest||!lastReport||signing||signed||ambiguousCommit;
+  signBtn.disabled=localGuest||!lastReport||!hitlChk.checked||signing||signed||ambiguousCommit;
   document.querySelectorAll('#modalBg button[onclick^="playTts"]').forEach(b=>b.disabled=!lastReport);
 }
 function closeReport(){
@@ -442,7 +492,10 @@ function renderReport(report){
     const site=observation.site||'Not established';
     reportField('Observation '+(index+1),observation.text);
     reportField('Recorded detail',site+' · '+size+' · '+source);
-    if(observation.needs_review) reportField('Needs review','Correction detected. Check the confirmed wording; no size or site was assigned.');
+    if(observation.needs_review) reportField('Needs review',observation.followup
+      ? 'Unlinked correction. No earlier note was changed. Check the earlier wording before using its values.'
+      : 'Potentially conflicting wording. No size or site was assigned.');
+    if(observation.reviewed_wording) reportField('Original wording before clarification',observation.reviewed_wording);
   });
   reportField('English discharge draft',n.patient_discharge_english);
   reportField('Tamil discharge draft',n.patient_discharge_tamil);
@@ -454,13 +507,14 @@ async function endAndReport(){
   if(!code||endBusy||noteBusy) return;
   if(lastReport){modalBg.style.display='grid';return;}
   if(noteDraft.value.trim()&&!confirm('End without saving the current note draft?')) return;
+  if(pendingObservations.size&&!confirm('Some observations still need review. Generate an unsigned draft with warnings?')) return;
   lastReport=null;signed=false;endBusy=true;endBtn.disabled=true;
   modalBg.style.display='grid';hitlChk.checked=false;signBtn.textContent='Sign off and request BigQuery commit';syncReportActions();
   repBody.replaceChildren();fhirBox.textContent='';reportState.textContent='Requesting a preliminary report…';
   try{
     const d=await requestClinical(`/api/v2/rooms/${code}/end-report`,{method:'POST'});
     if(!d.report||typeof d.report.narrative!=='object'||!d.report.narrative)throw new Error('No report draft was returned.');
-    lastReport=d.report;procedureOpen=false;syncDraft();if(timer) clearInterval(timer);
+    lastReport=d.report;procedureOpen=false;syncDraft();renderPendingObservations();if(timer) clearInterval(timer);
     if(Array.isArray(d.findings))renderFindings(d.findings);
     renderReport(lastReport);endBtn.textContent='Review draft report';
     reportState.textContent='Preliminary report ready. It has not been signed or committed.';
@@ -468,7 +522,7 @@ async function endAndReport(){
   finally{endBusy=false;endBtn.disabled=false;syncReportActions();}
 }
 async function playTts(lang){
-  if(!lastReport) return;
+  if(localGuest||!lastReport) return;
   const n=lastReport.narrative||{};
   const txt=lang==='ta'?n.patient_discharge_tamil:n.patient_discharge_english;
   if(!txt){reportState.textContent='No discharge text was returned for this language.';return;}
@@ -479,7 +533,7 @@ async function playTts(lang){
   }catch(e){reportState.textContent='Read-back unavailable: '+e.message;}
 }
 async function commitBigQuery(){
-  if(!lastReport||!hitlChk.checked||signing||signed||ambiguousCommit) return;
+  if(localGuest||!lastReport||!hitlChk.checked||signing||signed||ambiguousCommit) return;
   signing=true;syncReportActions();reportState.textContent='Requesting sign-off and a BigQuery write receipt…';
   try{
     const d=await requestClinical(`/api/v2/rooms/${code}/signoff`,postJSON({hitl_attested:true}));

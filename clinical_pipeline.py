@@ -121,7 +121,15 @@ _SIZE = re.compile(
 _OBSERVATION_SHORTHAND = re.compile(
     _SIZE.pattern + r"\s+in\s+(?:the\s+)?(" + _SITE_PATTERN.pattern + r")\s*", re.I
 )
-_OBSERVATION_CORRECTION = re.compile(r"\b(?:correction|i mean|make that|rather than)\b", re.I)
+MAX_REVIEW_NOTES = 100
+_OBSERVATION_CORRECTION = re.compile(
+    r"\b(?:correction|actually|sorry|i\s+mean|make\s+that|rather\s+than|instead|scratch\s+that|"
+    r"let\s+me\s+correct|not\s+" + _VOICE_NUM + r")\b", re.I
+)
+_FOLLOWUP_CORRECTION = re.compile(
+    r"^\s*(?:correction|actually|sorry|i\s+mean|make\s+that|rather\s+than|instead|"
+    r"scratch\s+that|let\s+me\s+correct)\b", re.I
+)
 _OTHER_UNIT = re.compile(
     r"(?:\b|(?<=\d))(?:cm|centimet(?:er|re)s?|m|met(?:er|re)s?|inches?|mmhg|"
     r"ml|millilit(?:er|re)s?|microns?|micromet(?:er|re)s?|kg|mg|g|grams?|kilograms?)\b",
@@ -204,9 +212,21 @@ def _parse_local_voice(clean: str) -> Dict[str, Any]:
     clauses = re.split(r";|(?<!\d)[,.!?]|[,!?](?!\d)|\.(?=\s|$)|[\r\n]", observations)
     cited = [index for index, clause in enumerate(clauses)
              if _FINDING.search(clause) or _OBSERVATION_SHORTHAND.fullmatch(clause.strip())]
-    if cited and _OBSERVATION_CORRECTION.search(observations):
-        # Keep the reviewed wording but do not parse the pre-correction value as final.
+    # A second explicit measurement belongs to the overall input, not merely
+    # the first finding clause. Do not choose between them even if the wording
+    # uses an unfamiliar correction cue (or describes two different findings).
+    size_mentions = list(_SIZE.finditer(observations))
+    observation_text = observations.strip(" ;\n\t")
+    competing_sizes = len(size_mentions) > 1 or (
+        bool(size_mentions) and bool(_OTHER_UNIT.search(observations))
+    )
+    if competing_sizes or (
+        cited and _OBSERVATION_CORRECTION.search(observations)
+    ) or _FOLLOWUP_CORRECTION.search(observation_text):
+        # Preserve the source wording, but never infer a value or amend an
+        # earlier observation based on a standalone follow-up note.
         data["observation_needs_review"] = True
+        data["observation_followup"] = not cited or bool(_FOLLOWUP_CORRECTION.search(observation_text))
         return data
     if len(cited) == 1:
         index = cited[0]
@@ -336,7 +356,7 @@ def _report_confirmed_observations(payload: Dict[str, Any]) -> List[Dict[str, An
     if not isinstance(records, list):
         return []
     output = []
-    for record in records[:100]:
+    for record in records[:MAX_REVIEW_NOTES]:
         if not isinstance(record, dict) or not isinstance(record.get("text"), str):
             continue
         text = scrub_phi(record["text"][:2000]).strip()
@@ -345,14 +365,20 @@ def _report_confirmed_observations(payload: Dict[str, Any]) -> List[Dict[str, An
         source = record.get("input_source")
         parser = record.get("parser")
         needs_review = record.get("needs_review") is True
-        output.append({
+        observation = {
             "text": text,
             "site": None if needs_review else _normalize_location(record.get("site")),
             "size_mm": None if needs_review else _verified_number(record.get("size_mm")),
             "input_source": source if source in ("manual_text", "browser_dictation", "sample") else None,
             "parser": parser if parser in ("local_regex", "vertex") else None,
             "needs_review": needs_review,
-        })
+        }
+        reviewed_wording = record.get("reviewed_wording")
+        if not needs_review and isinstance(reviewed_wording, str):
+            observation["reviewed_wording"] = scrub_phi(reviewed_wording[:2000]).strip()
+        if needs_review and record.get("followup") is True:
+            observation["followup"] = True
+        output.append(observation)
     return output
 
 

@@ -1,7 +1,7 @@
 name: Docker Compose smoke
 on:
   push:
-    branches: [wispr-round2-reviewer, chakra-v2-report-fix]
+    branches: [wispr-round2-reviewer, chakra-v2-report-fix, chakra-v2-review-hardening]
 permissions:
   contents: read
   statuses: write
@@ -28,15 +28,23 @@ jobs:
       - name: Verify the observations are visible in the browser
         env:
           CHAKRA_GUEST_URL: http://127.0.0.1:8080
+          CHAKRA_EVIDENCE_DIR: artifacts
         run: |
           python3 -m venv /tmp/chakra-browser
           /tmp/chakra-browser/bin/pip -q install playwright
           /tmp/chakra-browser/bin/playwright install --with-deps chromium
           /tmp/chakra-browser/bin/python tests/check_guest_browser.py
+      - name: Save synthetic report screenshots
+        if: ${{ github.ref_name == 'chakra-v2-review-hardening' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chakra-reviewer-report
+          path: artifacts/*.png
+          if-no-files-found: error
       - if: always()
         run: docker compose logs judge; docker compose down
       - name: Record Docker report regression result on this commit
-        if: ${{ always() && github.ref_name == 'chakra-v2-report-fix' }}
+        if: ${{ always() && (github.ref_name == 'chakra-v2-report-fix' || github.ref_name == 'chakra-v2-review-hardening') }}
         env:
           GH_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}

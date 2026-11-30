@@ -166,7 +166,8 @@ class GuestReviewer:
         # only the existing isolated fictional roles. Caller assertions are discarded.
         parts = [(k, v) for k, v in scope["headers"] if k.lower() not in {b"x-goog-iap-jwt-assertion", b"origin"}]
         parts += [(b"x-goog-iap-jwt-assertion", role.encode()), (b"origin", f"https://{host}".encode())]
-        local_scope = {**scope, "headers": parts}
+        local_scope = {**scope, "headers": parts,
+                       "state": {**scope.get("state", {}), "chakra_guest_reviewer": True}}
 
         if kind == "websocket":
             task = asyncio.create_task(main.app(local_scope, receive, send))

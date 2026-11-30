@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse,
 from google.cloud import storage
 from pydantic import BaseModel, Field
 from clinical_pipeline import (
+    MAX_REVIEW_NOTES,
     build_clinical_report,
     commit_and_query_bq,
     get_bq_analytics,
@@ -300,8 +301,11 @@ def v2_phone():
     return _read_html("phone.html")
 
 @app.get("/v2/doctor", response_class=HTMLResponse)
-def v2_doctor():
-    return _read_html("doctor.html")
+def v2_doctor(request: Request):
+    markup = _read_html("doctor.html")
+    if getattr(request.state, "chakra_guest_reviewer", False):
+        markup = markup.replace('data-chakra-mode="standard"', 'data-chakra-mode="local-guest"', 1)
+    return markup
 
 # ---- Shared Health & V1 Endpoints ----
 @app.get("/api/warmup")
@@ -357,6 +361,7 @@ class RoomConfigUpdate(BaseModel):
 class VoiceNoteReq(BaseModel):
     transcript: str = Field(..., min_length=1, max_length=2000)
     input_source: Literal["browser_dictation", "manual_text", "sample"] = "manual_text"
+    clarify_observation_id: Optional[str] = Field(None, pattern=r"^[a-f0-9]{32}$")
 
 class FindingReviewReq(BaseModel):
     finding_id: str
@@ -637,30 +642,60 @@ async def add_voice_note(code: str, req: VoiceNoteReq):
         raise HTTPException(409, "Start procedure before applying a note")
     if not req.transcript.strip():
         raise HTTPException(422, "Enter a note before applying it")
-    if len(r["voice_notes"]) >= 100:
-        raise HTTPException(409, "This room has reached its note limit")
+    observations = r["confirmed_observations"]
+    clarify_index = None
+    if req.clarify_observation_id is not None:
+        clarify_index = next((i for i, note in enumerate(observations)
+                              if note.get("id") == req.clarify_observation_id
+                              and note.get("needs_review") and not note.get("followup")), None)
+        if clarify_index is None:
+            raise HTTPException(409, "This observation is no longer eligible for clarification in this room")
+    elif len(r["voice_notes"]) >= MAX_REVIEW_NOTES:
+        raise HTTPException(409, f"This room has reached its {MAX_REVIEW_NOTES}-note limit")
     revision = r["revision"]
     parsed = await asyncio.to_thread(parse_voice_note, req.transcript)
     if not r.get("doctor_started") or r["revision"] != revision:
         raise HTTPException(409, "Room state changed while the note was parsed; review before retrying")
+    if clarify_index is not None and (
+        parsed.get("observation_needs_review") or parsed.get("suspected_size_mm") is None
+        or not parsed.get("suspected_location")
+        or any(parsed.get(key) is not None for key in ("bbps_right", "bbps_transverse", "bbps_left"))
+        or req.input_source != "manual_text"
+    ):
+        raise HTTPException(422, "Enter one unambiguous measurement and site as a typed note, without prep scores")
     parsed["input_source"] = req.input_source
     parsed.setdefault("parser", parsed.get("parser_source"))
+    parsed["observation_id"] = req.clarify_observation_id or uuid.uuid4().hex
+    parsed["observation_clarified"] = clarify_index is not None
     r["revision"] += 1
     if parsed.get("bbps_right") is not None: r["bbps_scores"]["right"] = int(parsed["bbps_right"])
     if parsed.get("bbps_transverse") is not None: r["bbps_scores"]["transverse"] = int(parsed["bbps_transverse"])
     if parsed.get("bbps_left") is not None: r["bbps_scores"]["left"] = int(parsed["bbps_left"])
     if parsed.get("suspected_location"): r["suspected_location"] = parsed["suspected_location"]
     if parsed.get("suspected_size_mm"): r["max_mm"] = float(parsed["suspected_size_mm"])
-    r["voice_notes"].append(parsed["clinical_note"])
-    r.setdefault("voice_note_provenance", []).append({"input_source": req.input_source, "parser": parsed.get("parser")})
-    r.setdefault("confirmed_observations", []).append({
+    provenance = r.setdefault("voice_note_provenance", [])
+    provenance_row = {"input_source": req.input_source, "parser": parsed.get("parser")}
+    observation = {
+        "id": parsed["observation_id"],
         "text": parsed["clinical_note"],
         "site": parsed.get("suspected_location"),
         "size_mm": parsed.get("suspected_size_mm"),
         "input_source": req.input_source,
         "parser": parsed.get("parser"),
         "needs_review": parsed.get("observation_needs_review", False),
-    })
+        "followup": parsed.get("observation_followup", False),
+    }
+    if clarify_index is None:
+        r["voice_notes"].append(parsed["clinical_note"])
+        provenance.append(provenance_row)
+        observations.append(observation)
+    else:
+        # Update only the explicitly selected, still-flagged observation.
+        # Preserve its original reviewed wording in the draft audit trail.
+        observation["reviewed_wording"] = observations[clarify_index]["text"]
+        r["voice_notes"][clarify_index] = parsed["clinical_note"]
+        provenance[clarify_index] = provenance_row
+        observations[clarify_index] = observation
     await _broadcast(code, ["admin", "doctor"], {
         "type": "voice_parsed", "parsed": parsed, "bbps_scores": r["bbps_scores"],
         "suspected_location": r["suspected_location"], "voice_notes": r["voice_notes"]
