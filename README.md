@@ -1,3 +1,16 @@
+## AI for Medicine 2026 entry
+
+**Claim:** CHAKRA turns a dictated endoscopy finding into an unsigned structured draft, and flags ambiguous measurements instead of guessing them. Fictional cases only. Not clinically validated.
+
+- Write-up (problem, method, evaluation, who could be harmed, limitations, attribution): [`submission/ai-for-medicine/SUBMISSION.md`](submission/ai-for-medicine/SUBMISSION.md)
+- Result on 60 fictional text scripts: 39/60 site+size exact; **1/60 silent wrong value** compared with 15/60 for a last-number rule baseline; 10/10 self-corrections flagged. Speech recognition is not evaluated. Read the failure list in the write-up before the headline numbers.
+- Run the app: `docker compose up --build`, then open http://127.0.0.1:8080 (details below).
+- Reproduce the evaluation (~5 min, app running): `python3 submission/ai-for-medicine/eval/run_eval.py submission/ai-for-medicine/eval/scripts_v1.json --out /tmp/results.json`
+- Prior publication: an earlier version of this project was submitted to the Google Cloud & Vertex AI Buildathon and to Scaler × Wispr Flow Round 2. Code under evaluation: `de3cc075`, unchanged here. This branch adds only the evaluation and the write-up.
+- AI tools: see the last section of the write-up.
+
+---
+
 # CHAKRA V2 · Synthetic Guest Reviewer
 
 Start the **local-only** reviewer from the root of this release revision:
