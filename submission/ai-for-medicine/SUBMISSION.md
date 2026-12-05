@@ -97,5 +97,4 @@ The harness is standard-library Python. It starts a new guest session every five
 
 ## AI tools used
 
-<!-- AUTHOR: replace this block with your own one-line disclosure before submitting. Name every tool you used to build CHAKRA itself. -->
-Claude (Anthropic) wrote the evaluation scripts, the evaluation harness and a first draft of this write-up; [AUTHOR TO COMPLETE: tools used to write the application code and what they did].
+Claude (Anthropic) generated most of the application code from my written task prompts (kept in the repository history) and wrote the evaluation harness, the 60 fictional test scripts, the baselines and the first draft of the write-up; Gemini models on Vertex AI were used as automated reviewers in an adversarial code and security review; I reviewed the code under evaluation and can explain _parse_local_voice() and its flag rules.
