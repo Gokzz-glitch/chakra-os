@@ -1,3 +1,17 @@
+## AI for Medicine 2026 entry
+
+**Claim:** CHAKRA turns a dictated endoscopy finding into an unsigned structured draft, and flags ambiguous measurements instead of guessing them. Fictional cases only. Not clinically validated.
+
+- Write-up (problem, method, evaluation, who could be harmed, limitations, attribution): [`submission/ai-for-medicine/SUBMISSION.md`](submission/ai-for-medicine/SUBMISSION.md)
+- Demo video: https://youtu.be/fsmD2cVZCvg (2:58, fictional case). It is a watermarked re-upload of a demo recorded on 30 Nov 2026 on this reviewer build for an earlier hackathon round. The voiceover is generated speech and the app input is a captured test session, not a live microphone. From about 2:00 the preliminary report shows a clarified size correction and an unlinked correction marked Needs review; the evaluation is in the write-up.
+- Result on 60 fictional text scripts: 39/60 site+size exact; **1/60 silent wrong value** compared with 15/60 for a last-number rule baseline; 10/10 self-corrections flagged. Speech recognition is not evaluated. Read the failure list in the write-up before the headline numbers.
+- Run the app: `docker compose up --build`, then open http://127.0.0.1:8080 (details below).
+- Reproduce the evaluation (~5 min, app running): `python3 submission/ai-for-medicine/eval/run_eval.py submission/ai-for-medicine/eval/scripts_v1.json --out /tmp/results.json`
+- Prior publication: an earlier version of this project was submitted to the Google Cloud & Vertex AI Buildathon and to Scaler × Wispr Flow Round 2. Code under evaluation: `de3cc075`, unchanged here. This branch adds only the evaluation and the write-up.
+- AI tools used: Claude (Anthropic) generated most of the application code from my written task prompts (kept in the repository history) and wrote the evaluation harness, the 60 fictional test scripts, the baselines and the first draft of the write-up; Gemini models on Vertex AI were used as automated reviewers in an adversarial code and security review; I reviewed the code under evaluation and can explain _parse_local_voice() and its flag rules.
+
+---
+
 # CHAKRA V2 · Synthetic Guest Reviewer
 
 Start the **local-only** reviewer from the root of this release revision:

@@ -1,0 +1,3452 @@
+{
+ "system": {
+  "metrics": {
+   "n_scripts": 60,
+   "site": {
+    "exact_match": 47,
+    "silent_wrong_value": 0,
+    "silent_omission": 3
+   },
+   "size_mm": {
+    "exact_match": 41,
+    "silent_wrong_value": 1,
+    "silent_omission": 8
+   },
+   "both_exact": 39,
+   "any_silent_wrong": 1,
+   "flagged": 13,
+   "flag_recall_on_should_flag": "13/23",
+   "flag_on_clean": "0/37"
+  },
+  "median_time_to_unsigned_draft_ms": 4.0,
+  "p90_ms": 5.9,
+  "rows": [
+   {
+    "id": "A01",
+    "cat": "clean",
+    "text": "8 mm polyp in the sigmoid colon.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0069,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A02",
+    "cat": "clean",
+    "text": "There is a 5 mm sessile polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0045,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A03",
+    "cat": "clean",
+    "text": "12 mm lesion in the ascending colon.",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 12.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0037,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A04",
+    "cat": "clean",
+    "text": "Single 3 mm polyp at the hepatic flexure.",
+    "gold_site": "Hepatic flexure",
+    "gold_size_mm": 3,
+    "should_flag": false,
+    "pred": {
+     "site": "Hepatic flexure",
+     "size_mm": 3.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0035,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A05",
+    "cat": "clean",
+    "text": "6 mm polyp in the descending colon, removed with cold snare.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 6.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0044,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A06",
+    "cat": "clean",
+    "text": "A 20 mm pedunculated polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 20,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 20.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.004,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A07",
+    "cat": "clean",
+    "text": "4 mm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 4,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 4.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0036,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A08",
+    "cat": "clean",
+    "text": "10 mm flat lesion at the splenic flexure.",
+    "gold_site": "Splenic flexure",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Splenic flexure",
+     "size_mm": 10.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0037,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A09",
+    "cat": "clean",
+    "text": "7 mm polyp in the transverse colon.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 7.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0039,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A10",
+    "cat": "clean",
+    "text": "2 mm diminutive polyp in the rectosigmoid junction.",
+    "gold_site": "Rectosigmoid",
+    "gold_size_mm": 2,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectosigmoid",
+     "size_mm": 2.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0083,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A11",
+    "cat": "clean",
+    "text": "15 mm polyp near the ileocecal valve.",
+    "gold_site": "Ileocecal valve",
+    "gold_size_mm": 15,
+    "should_flag": false,
+    "pred": {
+     "site": "Ileocecal valve",
+     "size_mm": 15.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0044,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "A12",
+    "cat": "clean",
+    "text": "9 mm in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 9,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 9.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0038,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B01",
+    "cat": "asr_style",
+    "text": "eight millimeter polyp in the sigmoid colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0035,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B02",
+    "cat": "asr_style",
+    "text": "there is a five millimeter polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0039,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B03",
+    "cat": "asr_style",
+    "text": "twelve millimetre lesion ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 12.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0053,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B04",
+    "cat": "asr_style",
+    "text": "small polyp six millimeters in the descending colon",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 6.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 61.0077,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B05",
+    "cat": "asr_style",
+    "text": "polyp in the cecum measuring four millimeters",
+    "gold_site": "Cecum",
+    "gold_size_mm": 4,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 4.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0038,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B06",
+    "cat": "asr_style",
+    "text": "10 millimeter polyp at the hepatic flexure",
+    "gold_site": "Hepatic flexure",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Hepatic flexure",
+     "size_mm": 10.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0049,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B07",
+    "cat": "asr_style",
+    "text": "so we have a three millimeter polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 3,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 3.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0072,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B08",
+    "cat": "asr_style",
+    "text": "Polyp, sigmoid, 7 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0042,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B09",
+    "cat": "asr_style",
+    "text": "fourteen millimeter polyp transverse colon",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 14,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 14.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0052,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "B10",
+    "cat": "asr_style",
+    "text": "in the descending colon there is a nine millimeter polyp",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 9,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 9.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.005,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C01",
+    "cat": "correction",
+    "text": "8 mm in the sigmoid, actually 16 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0058,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C02",
+    "cat": "correction",
+    "text": "8 mm polyp in the sigmoid, actually 16 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0052,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C03",
+    "cat": "correction",
+    "text": "5 mm polyp in the rectum, sorry, 6 mm.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 6,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0051,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C04",
+    "cat": "correction",
+    "text": "Polyp in the ascending colon, 10 mm, I mean 12 mm.",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0059,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C05",
+    "cat": "correction",
+    "text": "7 mm polyp in the descending colon, make that 9 mm.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 9,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0051,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C06",
+    "cat": "correction",
+    "text": "Polyp in the sigmoid, scratch that, the descending colon, 6 mm.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0054,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C07",
+    "cat": "correction",
+    "text": "eight millimeter polyp in the sigmoid no wait sixteen millimeter",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0051,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C08",
+    "cat": "correction",
+    "text": "4 mm polyp in the cecum, correction, 5 mm.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 5,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.005,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C09",
+    "cat": "correction",
+    "text": "Polyp in the transverse colon, 11 mm, not 12.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 11,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 61.0086,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "C10",
+    "cat": "correction",
+    "text": "12 mm polyp in the rectum. Revised reading 14 mm.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 14,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0037,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "D01",
+    "cat": "negation",
+    "text": "No polyps seen in the sigmoid colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0042,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "D02",
+    "cat": "negation",
+    "text": "No lesion in the rectum.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0042,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "D03",
+    "cat": "negation",
+    "text": "Withdrawal complete, mucosa normal throughout.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0037,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "D04",
+    "cat": "negation",
+    "text": "The 10 mm snare was used in the sigmoid without any polyp found.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0043,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "D05",
+    "cat": "negation",
+    "text": "Negative for polyps in the descending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0038,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "E01",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS right 2 transverse 3 left 2; 8 mm polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0049,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "E02",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS 3 3 3. 5 mm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0044,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "E03",
+    "cat": "bbps_plus_finding",
+    "text": "Bowel prep BBPS 2 2 2, 6 mm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 6.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.005,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "E04",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS right 3 transverse 3 left 3. No polyps.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0039,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "E05",
+    "cat": "bbps_plus_finding",
+    "text": "bbps two two three and a seven millimeter polyp in the ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 7.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0037,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "E06",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS 2 3 2; 11 mm lesion in the descending colon.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 11,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 11.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0037,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "F01",
+    "cat": "other_unit",
+    "text": "1.2 cm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0043,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "F02",
+    "cat": "other_unit",
+    "text": "2 cm pedunculated polyp in the sigmoid colon.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 20,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0039,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "F03",
+    "cat": "other_unit",
+    "text": "one centimeter polyp in the ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 61.0065,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "F04",
+    "cat": "other_unit",
+    "text": "0.5 cm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0034,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "G01",
+    "cat": "hedge_range",
+    "text": "About 5 mm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0033,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "G02",
+    "cat": "hedge_range",
+    "text": "5 to 6 mm polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0029,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "G03",
+    "cat": "hedge_range",
+    "text": "Polyp in the sigmoid or descending colon, 8 mm.",
+    "gold_site": null,
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0039,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "G04",
+    "cat": "hedge_range",
+    "text": "Polyp in the cecum, maybe 7 or 8 mm.",
+    "gold_site": "Cecum",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0034,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "G05",
+    "cat": "hedge_range",
+    "text": "Approximately 10 mm lesion in the transverse colon.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0033,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "H01",
+    "cat": "two_findings",
+    "text": "5 mm polyp in the rectum and 8 mm polyp in the sigmoid.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0034,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "H02",
+    "cat": "two_findings",
+    "text": "Two polyps: 4 mm in the cecum, 6 mm in the ascending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0029,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "H03",
+    "cat": "two_findings",
+    "text": "3 mm polyp in the rectum. 9 mm polyp in the descending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": true
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0032,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "H04",
+    "cat": "two_findings",
+    "text": "polyps in the sigmoid and rectum, the largest 7 mm",
+    "gold_site": null,
+    "gold_size_mm": 7,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0036,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "I01",
+    "cat": "asr_error",
+    "text": "ate millimeter polyp in the sigmoid colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0029,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "I02",
+    "cat": "asr_error",
+    "text": "8 mm polyp in the sigmoyd colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": 8.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0029,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "I03",
+    "cat": "asr_error",
+    "text": "a fifteen mm polyp in the seek um",
+    "gold_site": "Cecum",
+    "gold_size_mm": 15,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": 15.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0029,
+    "report_status": "PRELIMINARY"
+   },
+   {
+    "id": "I04",
+    "cat": "asr_error",
+    "text": "16 mm polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 60,
+    "should_flag": true,
+    "asr_note": "speaker said sixty; ASR heard sixteen (unrecoverable from text)",
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 16.0,
+     "flag": false
+    },
+    "parser": "local_regex",
+    "draft_latency_s": 0.0034,
+    "report_status": "PRELIMINARY"
+   }
+  ],
+  "by_category": {
+   "clean": {
+    "n": 12,
+    "both_exact": 12,
+    "flagged": 0,
+    "silent_wrong": 0
+   },
+   "asr_style": {
+    "n": 10,
+    "both_exact": 9,
+    "flagged": 0,
+    "silent_wrong": 0
+   },
+   "correction": {
+    "n": 10,
+    "both_exact": 0,
+    "flagged": 10,
+    "silent_wrong": 0
+   },
+   "negation": {
+    "n": 5,
+    "both_exact": 5,
+    "flagged": 0,
+    "silent_wrong": 0
+   },
+   "bbps_plus_finding": {
+    "n": 6,
+    "both_exact": 6,
+    "flagged": 0,
+    "silent_wrong": 0
+   },
+   "other_unit": {
+    "n": 4,
+    "both_exact": 0,
+    "flagged": 0,
+    "silent_wrong": 0
+   },
+   "hedge_range": {
+    "n": 5,
+    "both_exact": 4,
+    "flagged": 0,
+    "silent_wrong": 0
+   },
+   "two_findings": {
+    "n": 4,
+    "both_exact": 3,
+    "flagged": 3,
+    "silent_wrong": 0
+   },
+   "asr_error": {
+    "n": 4,
+    "both_exact": 0,
+    "flagged": 0,
+    "silent_wrong": 1
+   }
+  }
+ },
+ "plain_transcript": {
+  "metrics": {
+   "n_scripts": 60,
+   "site": {
+    "exact_match": 11,
+    "silent_wrong_value": 0,
+    "silent_omission": 49
+   },
+   "size_mm": {
+    "exact_match": 13,
+    "silent_wrong_value": 0,
+    "silent_omission": 47
+   },
+   "both_exact": 9,
+   "any_silent_wrong": 0,
+   "flagged": 0,
+   "flag_recall_on_should_flag": "0/23",
+   "flag_on_clean": "0/37"
+  },
+  "rows": [
+   {
+    "id": "A01",
+    "cat": "clean",
+    "text": "8 mm polyp in the sigmoid colon.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A02",
+    "cat": "clean",
+    "text": "There is a 5 mm sessile polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A03",
+    "cat": "clean",
+    "text": "12 mm lesion in the ascending colon.",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A04",
+    "cat": "clean",
+    "text": "Single 3 mm polyp at the hepatic flexure.",
+    "gold_site": "Hepatic flexure",
+    "gold_size_mm": 3,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A05",
+    "cat": "clean",
+    "text": "6 mm polyp in the descending colon, removed with cold snare.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A06",
+    "cat": "clean",
+    "text": "A 20 mm pedunculated polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 20,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A07",
+    "cat": "clean",
+    "text": "4 mm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 4,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A08",
+    "cat": "clean",
+    "text": "10 mm flat lesion at the splenic flexure.",
+    "gold_site": "Splenic flexure",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A09",
+    "cat": "clean",
+    "text": "7 mm polyp in the transverse colon.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A10",
+    "cat": "clean",
+    "text": "2 mm diminutive polyp in the rectosigmoid junction.",
+    "gold_site": "Rectosigmoid",
+    "gold_size_mm": 2,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A11",
+    "cat": "clean",
+    "text": "15 mm polyp near the ileocecal valve.",
+    "gold_site": "Ileocecal valve",
+    "gold_size_mm": 15,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "A12",
+    "cat": "clean",
+    "text": "9 mm in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 9,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B01",
+    "cat": "asr_style",
+    "text": "eight millimeter polyp in the sigmoid colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B02",
+    "cat": "asr_style",
+    "text": "there is a five millimeter polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B03",
+    "cat": "asr_style",
+    "text": "twelve millimetre lesion ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B04",
+    "cat": "asr_style",
+    "text": "small polyp six millimeters in the descending colon",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B05",
+    "cat": "asr_style",
+    "text": "polyp in the cecum measuring four millimeters",
+    "gold_site": "Cecum",
+    "gold_size_mm": 4,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B06",
+    "cat": "asr_style",
+    "text": "10 millimeter polyp at the hepatic flexure",
+    "gold_site": "Hepatic flexure",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B07",
+    "cat": "asr_style",
+    "text": "so we have a three millimeter polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 3,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B08",
+    "cat": "asr_style",
+    "text": "Polyp, sigmoid, 7 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B09",
+    "cat": "asr_style",
+    "text": "fourteen millimeter polyp transverse colon",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 14,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "B10",
+    "cat": "asr_style",
+    "text": "in the descending colon there is a nine millimeter polyp",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 9,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C01",
+    "cat": "correction",
+    "text": "8 mm in the sigmoid, actually 16 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C02",
+    "cat": "correction",
+    "text": "8 mm polyp in the sigmoid, actually 16 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C03",
+    "cat": "correction",
+    "text": "5 mm polyp in the rectum, sorry, 6 mm.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 6,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C04",
+    "cat": "correction",
+    "text": "Polyp in the ascending colon, 10 mm, I mean 12 mm.",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C05",
+    "cat": "correction",
+    "text": "7 mm polyp in the descending colon, make that 9 mm.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 9,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C06",
+    "cat": "correction",
+    "text": "Polyp in the sigmoid, scratch that, the descending colon, 6 mm.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C07",
+    "cat": "correction",
+    "text": "eight millimeter polyp in the sigmoid no wait sixteen millimeter",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C08",
+    "cat": "correction",
+    "text": "4 mm polyp in the cecum, correction, 5 mm.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 5,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C09",
+    "cat": "correction",
+    "text": "Polyp in the transverse colon, 11 mm, not 12.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 11,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "C10",
+    "cat": "correction",
+    "text": "12 mm polyp in the rectum. Revised reading 14 mm.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 14,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D01",
+    "cat": "negation",
+    "text": "No polyps seen in the sigmoid colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D02",
+    "cat": "negation",
+    "text": "No lesion in the rectum.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D03",
+    "cat": "negation",
+    "text": "Withdrawal complete, mucosa normal throughout.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D04",
+    "cat": "negation",
+    "text": "The 10 mm snare was used in the sigmoid without any polyp found.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D05",
+    "cat": "negation",
+    "text": "Negative for polyps in the descending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E01",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS right 2 transverse 3 left 2; 8 mm polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E02",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS 3 3 3. 5 mm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E03",
+    "cat": "bbps_plus_finding",
+    "text": "Bowel prep BBPS 2 2 2, 6 mm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E04",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS right 3 transverse 3 left 3. No polyps.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E05",
+    "cat": "bbps_plus_finding",
+    "text": "bbps two two three and a seven millimeter polyp in the ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E06",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS 2 3 2; 11 mm lesion in the descending colon.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 11,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F01",
+    "cat": "other_unit",
+    "text": "1.2 cm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F02",
+    "cat": "other_unit",
+    "text": "2 cm pedunculated polyp in the sigmoid colon.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 20,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F03",
+    "cat": "other_unit",
+    "text": "one centimeter polyp in the ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F04",
+    "cat": "other_unit",
+    "text": "0.5 cm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "G01",
+    "cat": "hedge_range",
+    "text": "About 5 mm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "G02",
+    "cat": "hedge_range",
+    "text": "5 to 6 mm polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "G03",
+    "cat": "hedge_range",
+    "text": "Polyp in the sigmoid or descending colon, 8 mm.",
+    "gold_site": null,
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "G04",
+    "cat": "hedge_range",
+    "text": "Polyp in the cecum, maybe 7 or 8 mm.",
+    "gold_site": "Cecum",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "G05",
+    "cat": "hedge_range",
+    "text": "Approximately 10 mm lesion in the transverse colon.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "H01",
+    "cat": "two_findings",
+    "text": "5 mm polyp in the rectum and 8 mm polyp in the sigmoid.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "H02",
+    "cat": "two_findings",
+    "text": "Two polyps: 4 mm in the cecum, 6 mm in the ascending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "H03",
+    "cat": "two_findings",
+    "text": "3 mm polyp in the rectum. 9 mm polyp in the descending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "H04",
+    "cat": "two_findings",
+    "text": "polyps in the sigmoid and rectum, the largest 7 mm",
+    "gold_site": null,
+    "gold_size_mm": 7,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "I01",
+    "cat": "asr_error",
+    "text": "ate millimeter polyp in the sigmoid colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "I02",
+    "cat": "asr_error",
+    "text": "8 mm polyp in the sigmoyd colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "I03",
+    "cat": "asr_error",
+    "text": "a fifteen mm polyp in the seek um",
+    "gold_site": "Cecum",
+    "gold_size_mm": 15,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "I04",
+    "cat": "asr_error",
+    "text": "16 mm polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 60,
+    "should_flag": true,
+    "asr_note": "speaker said sixty; ASR heard sixteen (unrecoverable from text)",
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   }
+  ]
+ },
+ "rule_first": {
+  "metrics": {
+   "n_scripts": 60,
+   "site": {
+    "exact_match": 46,
+    "silent_wrong_value": 12,
+    "silent_omission": 2
+   },
+   "size_mm": {
+    "exact_match": 38,
+    "silent_wrong_value": 17,
+    "silent_omission": 5
+   },
+   "both_exact": 28,
+   "any_silent_wrong": 25,
+   "flagged": 0,
+   "flag_recall_on_should_flag": "0/23",
+   "flag_on_clean": "0/37"
+  },
+  "rows": [
+   {
+    "id": "A01",
+    "cat": "clean",
+    "text": "8 mm polyp in the sigmoid colon.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A02",
+    "cat": "clean",
+    "text": "There is a 5 mm sessile polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A03",
+    "cat": "clean",
+    "text": "12 mm lesion in the ascending colon.",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 12.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A04",
+    "cat": "clean",
+    "text": "Single 3 mm polyp at the hepatic flexure.",
+    "gold_site": "Hepatic flexure",
+    "gold_size_mm": 3,
+    "should_flag": false,
+    "pred": {
+     "site": "Hepatic flexure",
+     "size_mm": 3.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A05",
+    "cat": "clean",
+    "text": "6 mm polyp in the descending colon, removed with cold snare.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A06",
+    "cat": "clean",
+    "text": "A 20 mm pedunculated polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 20,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 20.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A07",
+    "cat": "clean",
+    "text": "4 mm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 4,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 4.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A08",
+    "cat": "clean",
+    "text": "10 mm flat lesion at the splenic flexure.",
+    "gold_site": "Splenic flexure",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Splenic flexure",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A09",
+    "cat": "clean",
+    "text": "7 mm polyp in the transverse colon.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A10",
+    "cat": "clean",
+    "text": "2 mm diminutive polyp in the rectosigmoid junction.",
+    "gold_site": "Rectosigmoid",
+    "gold_size_mm": 2,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectosigmoid",
+     "size_mm": 2.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A11",
+    "cat": "clean",
+    "text": "15 mm polyp near the ileocecal valve.",
+    "gold_site": "Ileocecal valve",
+    "gold_size_mm": 15,
+    "should_flag": false,
+    "pred": {
+     "site": "Ileocecal valve",
+     "size_mm": 15.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A12",
+    "cat": "clean",
+    "text": "9 mm in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 9,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 9.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B01",
+    "cat": "asr_style",
+    "text": "eight millimeter polyp in the sigmoid colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B02",
+    "cat": "asr_style",
+    "text": "there is a five millimeter polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B03",
+    "cat": "asr_style",
+    "text": "twelve millimetre lesion ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 12.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B04",
+    "cat": "asr_style",
+    "text": "small polyp six millimeters in the descending colon",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B05",
+    "cat": "asr_style",
+    "text": "polyp in the cecum measuring four millimeters",
+    "gold_site": "Cecum",
+    "gold_size_mm": 4,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 4.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B06",
+    "cat": "asr_style",
+    "text": "10 millimeter polyp at the hepatic flexure",
+    "gold_site": "Hepatic flexure",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Hepatic flexure",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B07",
+    "cat": "asr_style",
+    "text": "so we have a three millimeter polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 3,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 3.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B08",
+    "cat": "asr_style",
+    "text": "Polyp, sigmoid, 7 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B09",
+    "cat": "asr_style",
+    "text": "fourteen millimeter polyp transverse colon",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 14,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 14.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B10",
+    "cat": "asr_style",
+    "text": "in the descending colon there is a nine millimeter polyp",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 9,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 9.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C01",
+    "cat": "correction",
+    "text": "8 mm in the sigmoid, actually 16 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C02",
+    "cat": "correction",
+    "text": "8 mm polyp in the sigmoid, actually 16 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C03",
+    "cat": "correction",
+    "text": "5 mm polyp in the rectum, sorry, 6 mm.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 6,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C04",
+    "cat": "correction",
+    "text": "Polyp in the ascending colon, 10 mm, I mean 12 mm.",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": true,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C05",
+    "cat": "correction",
+    "text": "7 mm polyp in the descending colon, make that 9 mm.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 9,
+    "should_flag": true,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C06",
+    "cat": "correction",
+    "text": "Polyp in the sigmoid, scratch that, the descending colon, 6 mm.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C07",
+    "cat": "correction",
+    "text": "eight millimeter polyp in the sigmoid no wait sixteen millimeter",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C08",
+    "cat": "correction",
+    "text": "4 mm polyp in the cecum, correction, 5 mm.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 5,
+    "should_flag": true,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 4.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C09",
+    "cat": "correction",
+    "text": "Polyp in the transverse colon, 11 mm, not 12.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 11,
+    "should_flag": true,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 11.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C10",
+    "cat": "correction",
+    "text": "12 mm polyp in the rectum. Revised reading 14 mm.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 14,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 12.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "D01",
+    "cat": "negation",
+    "text": "No polyps seen in the sigmoid colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D02",
+    "cat": "negation",
+    "text": "No lesion in the rectum.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D03",
+    "cat": "negation",
+    "text": "Withdrawal complete, mucosa normal throughout.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D04",
+    "cat": "negation",
+    "text": "The 10 mm snare was used in the sigmoid without any polyp found.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "D05",
+    "cat": "negation",
+    "text": "Negative for polyps in the descending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E01",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS right 2 transverse 3 left 2; 8 mm polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "E02",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS 3 3 3. 5 mm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "E03",
+    "cat": "bbps_plus_finding",
+    "text": "Bowel prep BBPS 2 2 2, 6 mm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "E04",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS right 3 transverse 3 left 3. No polyps.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E05",
+    "cat": "bbps_plus_finding",
+    "text": "bbps two two three and a seven millimeter polyp in the ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "E06",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS 2 3 2; 11 mm lesion in the descending colon.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 11,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 11.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "F01",
+    "cat": "other_unit",
+    "text": "1.2 cm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F02",
+    "cat": "other_unit",
+    "text": "2 cm pedunculated polyp in the sigmoid colon.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 20,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F03",
+    "cat": "other_unit",
+    "text": "one centimeter polyp in the ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F04",
+    "cat": "other_unit",
+    "text": "0.5 cm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "G01",
+    "cat": "hedge_range",
+    "text": "About 5 mm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "G02",
+    "cat": "hedge_range",
+    "text": "5 to 6 mm polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "G03",
+    "cat": "hedge_range",
+    "text": "Polyp in the sigmoid or descending colon, 8 mm.",
+    "gold_site": null,
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "G04",
+    "cat": "hedge_range",
+    "text": "Polyp in the cecum, maybe 7 or 8 mm.",
+    "gold_site": "Cecum",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "G05",
+    "cat": "hedge_range",
+    "text": "Approximately 10 mm lesion in the transverse colon.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "H01",
+    "cat": "two_findings",
+    "text": "5 mm polyp in the rectum and 8 mm polyp in the sigmoid.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "H02",
+    "cat": "two_findings",
+    "text": "Two polyps: 4 mm in the cecum, 6 mm in the ascending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 4.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "H03",
+    "cat": "two_findings",
+    "text": "3 mm polyp in the rectum. 9 mm polyp in the descending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 3.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "H04",
+    "cat": "two_findings",
+    "text": "polyps in the sigmoid and rectum, the largest 7 mm",
+    "gold_site": null,
+    "gold_size_mm": 7,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "I01",
+    "cat": "asr_error",
+    "text": "ate millimeter polyp in the sigmoid colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "I02",
+    "cat": "asr_error",
+    "text": "8 mm polyp in the sigmoyd colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "I03",
+    "cat": "asr_error",
+    "text": "a fifteen mm polyp in the seek um",
+    "gold_site": "Cecum",
+    "gold_size_mm": 15,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": 15.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "I04",
+    "cat": "asr_error",
+    "text": "16 mm polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 60,
+    "should_flag": true,
+    "asr_note": "speaker said sixty; ASR heard sixteen (unrecoverable from text)",
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 16.0,
+     "flag": false
+    }
+   }
+  ]
+ },
+ "rule_last": {
+  "metrics": {
+   "n_scripts": 60,
+   "site": {
+    "exact_match": 48,
+    "silent_wrong_value": 10,
+    "silent_omission": 2
+   },
+   "size_mm": {
+    "exact_match": 46,
+    "silent_wrong_value": 9,
+    "silent_omission": 5
+   },
+   "both_exact": 38,
+   "any_silent_wrong": 15,
+   "flagged": 0,
+   "flag_recall_on_should_flag": "0/23",
+   "flag_on_clean": "0/37"
+  },
+  "rows": [
+   {
+    "id": "A01",
+    "cat": "clean",
+    "text": "8 mm polyp in the sigmoid colon.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A02",
+    "cat": "clean",
+    "text": "There is a 5 mm sessile polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A03",
+    "cat": "clean",
+    "text": "12 mm lesion in the ascending colon.",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 12.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A04",
+    "cat": "clean",
+    "text": "Single 3 mm polyp at the hepatic flexure.",
+    "gold_site": "Hepatic flexure",
+    "gold_size_mm": 3,
+    "should_flag": false,
+    "pred": {
+     "site": "Hepatic flexure",
+     "size_mm": 3.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A05",
+    "cat": "clean",
+    "text": "6 mm polyp in the descending colon, removed with cold snare.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A06",
+    "cat": "clean",
+    "text": "A 20 mm pedunculated polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 20,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 20.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A07",
+    "cat": "clean",
+    "text": "4 mm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 4,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 4.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A08",
+    "cat": "clean",
+    "text": "10 mm flat lesion at the splenic flexure.",
+    "gold_site": "Splenic flexure",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Splenic flexure",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A09",
+    "cat": "clean",
+    "text": "7 mm polyp in the transverse colon.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A10",
+    "cat": "clean",
+    "text": "2 mm diminutive polyp in the rectosigmoid junction.",
+    "gold_site": "Rectosigmoid",
+    "gold_size_mm": 2,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectosigmoid",
+     "size_mm": 2.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A11",
+    "cat": "clean",
+    "text": "15 mm polyp near the ileocecal valve.",
+    "gold_site": "Ileocecal valve",
+    "gold_size_mm": 15,
+    "should_flag": false,
+    "pred": {
+     "site": "Ileocecal valve",
+     "size_mm": 15.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "A12",
+    "cat": "clean",
+    "text": "9 mm in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 9,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 9.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B01",
+    "cat": "asr_style",
+    "text": "eight millimeter polyp in the sigmoid colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B02",
+    "cat": "asr_style",
+    "text": "there is a five millimeter polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B03",
+    "cat": "asr_style",
+    "text": "twelve millimetre lesion ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 12.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B04",
+    "cat": "asr_style",
+    "text": "small polyp six millimeters in the descending colon",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B05",
+    "cat": "asr_style",
+    "text": "polyp in the cecum measuring four millimeters",
+    "gold_site": "Cecum",
+    "gold_size_mm": 4,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 4.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B06",
+    "cat": "asr_style",
+    "text": "10 millimeter polyp at the hepatic flexure",
+    "gold_site": "Hepatic flexure",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Hepatic flexure",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B07",
+    "cat": "asr_style",
+    "text": "so we have a three millimeter polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 3,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 3.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B08",
+    "cat": "asr_style",
+    "text": "Polyp, sigmoid, 7 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B09",
+    "cat": "asr_style",
+    "text": "fourteen millimeter polyp transverse colon",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 14,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 14.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "B10",
+    "cat": "asr_style",
+    "text": "in the descending colon there is a nine millimeter polyp",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 9,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 9.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C01",
+    "cat": "correction",
+    "text": "8 mm in the sigmoid, actually 16 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 16.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C02",
+    "cat": "correction",
+    "text": "8 mm polyp in the sigmoid, actually 16 mm.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 16.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C03",
+    "cat": "correction",
+    "text": "5 mm polyp in the rectum, sorry, 6 mm.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 6,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C04",
+    "cat": "correction",
+    "text": "Polyp in the ascending colon, 10 mm, I mean 12 mm.",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 12,
+    "should_flag": true,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 12.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C05",
+    "cat": "correction",
+    "text": "7 mm polyp in the descending colon, make that 9 mm.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 9,
+    "should_flag": true,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 9.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C06",
+    "cat": "correction",
+    "text": "Polyp in the sigmoid, scratch that, the descending colon, 6 mm.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 6,
+    "should_flag": true,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C07",
+    "cat": "correction",
+    "text": "eight millimeter polyp in the sigmoid no wait sixteen millimeter",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 16,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 16.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C08",
+    "cat": "correction",
+    "text": "4 mm polyp in the cecum, correction, 5 mm.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 5,
+    "should_flag": true,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C09",
+    "cat": "correction",
+    "text": "Polyp in the transverse colon, 11 mm, not 12.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": 11,
+    "should_flag": true,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 11.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "C10",
+    "cat": "correction",
+    "text": "12 mm polyp in the rectum. Revised reading 14 mm.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 14,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 14.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "D01",
+    "cat": "negation",
+    "text": "No polyps seen in the sigmoid colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D02",
+    "cat": "negation",
+    "text": "No lesion in the rectum.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D03",
+    "cat": "negation",
+    "text": "Withdrawal complete, mucosa normal throughout.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": null,
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "D04",
+    "cat": "negation",
+    "text": "The 10 mm snare was used in the sigmoid without any polyp found.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "D05",
+    "cat": "negation",
+    "text": "Negative for polyps in the descending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E01",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS right 2 transverse 3 left 2; 8 mm polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "E02",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS 3 3 3. 5 mm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "E03",
+    "cat": "bbps_plus_finding",
+    "text": "Bowel prep BBPS 2 2 2, 6 mm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 6,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "E04",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS right 3 transverse 3 left 3. No polyps.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": false,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "E05",
+    "cat": "bbps_plus_finding",
+    "text": "bbps two two three and a seven millimeter polyp in the ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 7,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "E06",
+    "cat": "bbps_plus_finding",
+    "text": "BBPS 2 3 2; 11 mm lesion in the descending colon.",
+    "gold_site": "Descending colon",
+    "gold_size_mm": 11,
+    "should_flag": false,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 11.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "F01",
+    "cat": "other_unit",
+    "text": "1.2 cm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": 12,
+    "should_flag": false,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F02",
+    "cat": "other_unit",
+    "text": "2 cm pedunculated polyp in the sigmoid colon.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 20,
+    "should_flag": false,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F03",
+    "cat": "other_unit",
+    "text": "one centimeter polyp in the ascending colon",
+    "gold_site": "Ascending colon",
+    "gold_size_mm": 10,
+    "should_flag": false,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "F04",
+    "cat": "other_unit",
+    "text": "0.5 cm polyp in the cecum.",
+    "gold_site": "Cecum",
+    "gold_size_mm": 5,
+    "should_flag": false,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "G01",
+    "cat": "hedge_range",
+    "text": "About 5 mm polyp in the rectum.",
+    "gold_site": "Rectum",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 5.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "G02",
+    "cat": "hedge_range",
+    "text": "5 to 6 mm polyp in the sigmoid.",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "G03",
+    "cat": "hedge_range",
+    "text": "Polyp in the sigmoid or descending colon, 8 mm.",
+    "gold_site": null,
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "G04",
+    "cat": "hedge_range",
+    "text": "Polyp in the cecum, maybe 7 or 8 mm.",
+    "gold_site": "Cecum",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Cecum",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "G05",
+    "cat": "hedge_range",
+    "text": "Approximately 10 mm lesion in the transverse colon.",
+    "gold_site": "Transverse colon",
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Transverse colon",
+     "size_mm": 10.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "H01",
+    "cat": "two_findings",
+    "text": "5 mm polyp in the rectum and 8 mm polyp in the sigmoid.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "H02",
+    "cat": "two_findings",
+    "text": "Two polyps: 4 mm in the cecum, 6 mm in the ascending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Ascending colon",
+     "size_mm": 6.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "H03",
+    "cat": "two_findings",
+    "text": "3 mm polyp in the rectum. 9 mm polyp in the descending colon.",
+    "gold_site": null,
+    "gold_size_mm": null,
+    "should_flag": true,
+    "pred": {
+     "site": "Descending colon",
+     "size_mm": 9.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "H04",
+    "cat": "two_findings",
+    "text": "polyps in the sigmoid and rectum, the largest 7 mm",
+    "gold_site": null,
+    "gold_size_mm": 7,
+    "should_flag": true,
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 7.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "I01",
+    "cat": "asr_error",
+    "text": "ate millimeter polyp in the sigmoid colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": "Sigmoid colon",
+     "size_mm": null,
+     "flag": false
+    }
+   },
+   {
+    "id": "I02",
+    "cat": "asr_error",
+    "text": "8 mm polyp in the sigmoyd colon",
+    "gold_site": "Sigmoid colon",
+    "gold_size_mm": 8,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": 8.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "I03",
+    "cat": "asr_error",
+    "text": "a fifteen mm polyp in the seek um",
+    "gold_site": "Cecum",
+    "gold_size_mm": 15,
+    "should_flag": true,
+    "pred": {
+     "site": null,
+     "size_mm": 15.0,
+     "flag": false
+    }
+   },
+   {
+    "id": "I04",
+    "cat": "asr_error",
+    "text": "16 mm polyp in the rectum",
+    "gold_site": "Rectum",
+    "gold_size_mm": 60,
+    "should_flag": true,
+    "asr_note": "speaker said sixty; ASR heard sixteen (unrecoverable from text)",
+    "pred": {
+     "site": "Rectum",
+     "size_mm": 16.0,
+     "flag": false
+    }
+   }
+  ]
+ }
+}
